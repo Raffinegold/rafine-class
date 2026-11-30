@@ -74,6 +74,8 @@ class MaterialStore {
   materials: Material[] = [];
   /** 현재 학생의 배정(과정·주차·회차) */
   assignment: MaterialAssignment | null = null;
+  /** 학생에게 따로 배정된 자료 id — student_materials RPC가 배정 과정 밖 자료도 함께 내려줍니다 */
+  studentExtras: string[] = [];
   /** 원장 화면 — 학생별 배정 목록 */
   assignments: MaterialAssignment[] = [];
   loading = false;
@@ -142,6 +144,7 @@ class MaterialStore {
             session: (Number(bundle.assignment.session ?? 1) === 2 ? 2 : 1),
           }
         : null;
+      const track = this.assignment?.track ?? null;
       this.materials = (bundle.materials ?? []).map((m) => ({
         ...m,
         session: m.session === 2 ? 2 : m.session === 1 ? 1 : null,
@@ -149,6 +152,11 @@ class MaterialStore {
         teacher_guide: null,
         answer_code: null,
       }));
+      // RPC는 배정 과정 밖 자료를 '그 학생에게 추가 배정된 것'만 내려줍니다.
+      // 그래서 배정 과정과 다른 트랙으로 내려온 자료 = 추가 배정으로 판단합니다.
+      this.studentExtras = this.materials
+        .filter((m) => m.track && track && String(m.track) !== String(track))
+        .map((m) => m.id);
       this.error = null;
     } catch (err) {
       this.error = err instanceof Error ? err.message : '자료를 불러오지 못했어요.';

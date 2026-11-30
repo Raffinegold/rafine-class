@@ -8,6 +8,7 @@ import { useClassStore } from '../lib/classStore';
 import { asTrack, CURRICULUM, TRACK_META, type Track } from '../lib/curriculum';
 import { materialStore, useMaterialStore } from '../lib/materialStore';
 import { cn, PAGE_W_WIDE } from '../lib/util';
+import type { Material } from '../types';
 
 /**
  * 📂 학생 수업자료실 (2026-11-20)
@@ -24,6 +25,27 @@ const KIND_META: Record<string, { label: string; icon: string; tone: string }> =
   image: { label: '그림 자료', icon: '🖼️', tone: 'bg-violet-50 text-violet-700' },
   link: { label: '참고 링크', icon: '🔗', tone: 'bg-slate-100 text-slate-600' },
 };
+
+function MaterialCard({ m, token, studentId }: { m: Material; token: string | null; studentId: string }) {
+  const kind = KIND_META[m.kind] ?? KIND_META.theory;
+  return (
+    <Card className="p-4" data-testid="material-card">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold', kind.tone)}>
+            {kind.icon} {kind.label}
+          </span>
+          <p className="mt-1.5 text-[15px] font-extrabold leading-snug text-slate-900">{m.title}</p>
+          {m.summary ? <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">{m.summary}</p> : null}
+        </div>
+        {m.done_at ? <Badge tone="mint">완료</Badge> : null}
+      </div>
+      <div className="mt-3">
+        <MaterialContentView material={m} token={token} studentId={studentId} />
+      </div>
+    </Card>
+  );
+}
 
 export default function MaterialsPage() {
   const store = useVocaStore();
@@ -65,12 +87,17 @@ export default function MaterialsPage() {
   if (!student) return null;
 
   const all = ms.mode === 'cloud' ? ms.materials : ms.materials.length ? ms.materials : materialStore.localAll();
-  const extras = materialStore.localExtras(student.id);
+  const extras = ms.mode === 'cloud' ? ms.studentExtras : materialStore.localExtras(student.id);
   const list = all
     .filter((m) => m.published !== false)
-    .filter((m) => (m.track ? m.track === assignTrack : true) || extras.includes(m.id))
-    .filter((m) => (m.week ? m.week === activeWeek : true) || extras.includes(m.id))
+    .filter((m) => (m.track ? m.track === assignTrack : true))
+    .filter((m) => (m.week ? m.week === activeWeek : true))
     .filter((m) => (m.session ? m.session === session : true))
+    .sort((a, b) => a.sort_no - b.sort_no);
+  // 따로 배정받은 자료는 주차·회차와 상관없이 항상 보이게 (중복 제거)
+  const shown = new Set(list.map((m) => m.id));
+  const extraList = all
+    .filter((m) => m.published !== false && extras.includes(m.id) && !shown.has(m.id))
     .sort((a, b) => a.sort_no - b.sort_no);
 
   const plan = CURRICULUM[assignTrack].find((w) => w.week === activeWeek);
@@ -165,27 +192,25 @@ export default function MaterialsPage() {
         ) : null}
 
         <div className="mt-2 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
-          {list.map((m) => {
-            const kind = KIND_META[m.kind] ?? KIND_META.theory;
-            return (
-              <Card key={m.id} className="p-4" data-testid="material-card">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold', kind.tone)}>
-                      {kind.icon} {kind.label}
-                    </span>
-                    <p className="mt-1.5 text-[15px] font-extrabold leading-snug text-slate-900">{m.title}</p>
-                    {m.summary ? <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">{m.summary}</p> : null}
-                  </div>
-                  {m.done_at ? <Badge tone="mint">완료</Badge> : null}
-                </div>
-                <div className="mt-3">
-                  <MaterialContentView material={m} token={token} studentId={student.id} />
-                </div>
-              </Card>
-            );
-          })}
+          {list.map((m) => (
+            <MaterialCard key={m.id} m={m} token={token} studentId={student.id} />
+          ))}
         </div>
+
+        {extraList.length > 0 ? (
+          <>
+            <div className="mt-6">
+              <SectionTitle sub="선생님이 이번 주차와 따로 챙겨 준 자료입니다">
+                추가로 받은 자료 · {extraList.length}개
+              </SectionTitle>
+            </div>
+            <div className="mt-2 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+              {extraList.map((m) => (
+                <MaterialCard key={m.id} m={m} token={token} studentId={student.id} />
+              ))}
+            </div>
+          </>
+        ) : null}
 
         {ms.mode === 'cloud' && !token ? (
           <p className="mt-4 rounded-2xl bg-amber-50 px-3 py-2 text-[12px] font-bold text-amber-800">
