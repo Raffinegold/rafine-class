@@ -135,7 +135,7 @@ export function ProgressRing({
 }
 
 export function Bar({ ratio, tone = 'brand' }: { ratio: number; tone?: 'brand' | 'mint' | 'sun' }) {
-  const colors = { brand: 'bg-gradient-to-r from-brand-500 to-brand-400', mint: 'bg-emerald-400', sun: 'bg-accent-400' };
+  const colors = { brand: 'bg-gradient-to-r from-brand-500 to-brand-400', mint: 'bg-gradient-to-r from-brand-400 to-sky-400', sun: 'bg-gradient-to-r from-accent-400 to-accent-500' };
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-brand-50">
       <div className={cn('h-full rounded-full transition-all', colors[tone])} style={{ width: `${Math.min(100, Math.max(0, ratio * 100))}%` }} />

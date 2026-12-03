@@ -10,9 +10,9 @@ import { cn } from '../lib/util';
 const AVATAR_TONES = [
   'from-brand-400 to-brand-600',
   'from-sky-400 to-cyan-500',
-  'from-amber-300 to-orange-400',
-  'from-emerald-400 to-teal-500',
-  'from-accent-400 to-accent-500',
+  'from-accent-300 to-accent-500',
+  'from-teal-400 to-sky-500',
+  'from-accent-400 to-orange-500',
 ];
 
 export default function LoginPage() {
@@ -97,9 +97,8 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-brand-400">
-      <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-accent-400/30 blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-20 -left-12 h-60 w-60 rounded-full bg-accent-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute right-6 top-1/3 h-32 w-32 rounded-full bg-white/10" />
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(56% 50% at 86% 4%, rgba(255,247,237,.30) 0%, rgba(255,247,237,0) 62%)' }} />
+      <div className="pointer-events-none absolute right-1/4 top-1/3 h-40 w-40 rounded-full bg-white/10 blur-xl" />
       {/* 폰은 한 줄, 태블릿·PC는 왼쪽 브랜드 · 오른쪽 로그인 카드로 넓게 씁니다 */}
       <div className="relative mx-auto w-full max-w-md px-5 pb-10 pt-10 text-white md:max-w-6xl md:px-6 lg:grid lg:grid-cols-[1.1fr_minmax(0,440px)] lg:items-center lg:gap-14 lg:py-16">
         <div className="min-w-0">
@@ -111,6 +110,7 @@ export default function LoginPage() {
             라피네 클래스
             <span className="ml-2 align-middle text-sm font-bold text-accent-200 lg:text-base">Rafine Class</span>
           </h1>
+          <span className="mt-3 block h-1.5 w-16 rounded-full bg-gradient-to-r from-accent-300 to-accent-500" aria-hidden />
           <p className="mt-1.5 text-[13px] leading-relaxed text-white/75 lg:mt-2 lg:text-[15px]">
             오늘 배운 코딩, 만든 작품, 그리고 다정한 월말 리포트까지 한 곳에.
           </p>
