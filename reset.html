@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>reset</title>
+  </head>
+  <body>
+    <pre id="o">clearing…</pre>
+    <script>
+      try {
+        localStorage.removeItem('rafine-voca-session-v1');
+        localStorage.removeItem('rafine-voca-admin-pass-v1');
+        document.getElementById('o').textContent = 'session cleared: ' + JSON.stringify(Object.keys(localStorage));
+      } catch (e) {
+        document.getElementById('o').textContent = 'err ' + e;
+      }
+    </script>
+  </body>
+</html>
