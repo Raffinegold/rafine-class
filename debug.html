@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>debug</title>
+  </head>
+  <body>
+    <pre id="log">start</pre>
+    <div id="root"></div>
+    <script>
+      window.__errs = [];
+      window.addEventListener('error', function (e) {
+        window.__errs.push('error: ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
+        document.title = 'ERR ' + window.__errs.length;
+        document.getElementById('log').textContent = window.__errs.join('\n');
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        window.__errs.push('rejection: ' + String(e.reason && (e.reason.stack || e.reason.message || e.reason)));
+        document.title = 'ERR ' + window.__errs.length;
+        document.getElementById('log').textContent = window.__errs.join('\n');
+      });
+      var origErr = console.error;
+      console.error = function () {
+        var parts = [];
+        for (var i = 0; i < arguments.length; i++) {
+          var a = arguments[i];
+          try { parts.push(a instanceof Error ? a.stack : String(a)); } catch (e) { parts.push('?'); }
+        }
+        window.__errs.push('console: ' + parts.join(' '));
+        document.title = 'ERR ' + window.__errs.length;
+        document.getElementById('log').textContent = window.__errs.join('\n');
+        origErr.apply(console, arguments);
+      };
+    </script>
+    <script type="module" crossorigin src="/rafine-class/assets/index-C67f3OqS.js"></script>
+  </body>
+</html>
