@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/rafine-class/old/sw.js', { scope: '/rafine-class/old/' })})}
