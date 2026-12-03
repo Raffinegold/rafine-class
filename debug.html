@@ -44,8 +44,12 @@
             document.body.appendChild(s);
             setTimeout(function () {
               var r = document.getElementById('root');
-              log('root after 4s: ' + r.children.length + ' children, ' + r.innerHTML.length + ' chars');
-            }, 4000);
+              log('root after 3s: ' + r.children.length + ' children, ' + r.innerHTML.length + ' chars | url: ' + location.pathname + ' | body: ' + document.body.innerHTML.slice(0, 240));
+            }, 3000);
+            setTimeout(function () {
+              var r = document.getElementById('root');
+              log('root after 8s: ' + r.children.length + ' children, ' + r.innerHTML.length + ' chars | url: ' + location.pathname);
+            }, 8000);
           }
         } catch (err) {
           log('fetch fail: ' + err);
