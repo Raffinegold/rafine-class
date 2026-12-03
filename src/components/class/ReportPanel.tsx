@@ -4,6 +4,7 @@ import { monthKey, monthLabel, shiftMonth, useClassStore } from '../../lib/class
 import { buildKakaoText, buildMonthlyReport } from '../../lib/monthlyReport';
 import { copyText } from '../../lib/report';
 import { TRACK_META } from '../../lib/curriculum';
+import Logo from '../Logo';
 import { Button, Card, useToast } from '../ui';
 
 export default function ReportPanel({ student, onGoMemo }: { student: Student; onGoMemo: () => void }) {
@@ -111,7 +112,7 @@ export default function ReportPanel({ student, onGoMemo }: { student: Student; o
       <div id="report-print" className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft sm:p-7">
         <div className="border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-sm text-white">🎓</span>
+            <Logo size="sm" tone="light" />
             <div>
               <p className="text-[10px] font-bold tracking-wide text-slate-400">RAFINE CLASS · MONTHLY REPORT</p>
               <p className="text-[13px] font-extrabold text-slate-800">라피네 클래스</p>

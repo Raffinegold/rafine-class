@@ -11,6 +11,7 @@ import MindPanel from '../../components/class/MindPanel';
 import MemoPanel from '../../components/class/MemoPanel';
 import ReportPanel from '../../components/class/ReportPanel';
 import AdminNav from '../../components/AdminNav';
+import Logo from '../../components/Logo';
 import { AdminCloudErrorBanner } from '../../components/AdminAuthGate';
 
 type Step = 'mind' | 'memo' | 'report';
@@ -54,9 +55,9 @@ export default function AdminClassPage() {
         <div className={cn(PAGE_W_WIDE, 'py-3')}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-brand-600 text-base text-white shadow-soft">🎓</span>
+              <Logo size="md" tone="light" />
               <div className="min-w-0">
-                <p className="text-[10px] font-bold leading-tight text-slate-400">라피네코딩 두정점 · 원장 모드</p>
+                <p className="text-[10px] font-bold leading-tight text-brand-600">라피네코딩 두정점 · 원장 모드</p>
                 <p className="truncate text-[15px] font-extrabold leading-tight text-slate-900">라피네 클래스</p>
               </div>
             </div>
