@@ -2,37 +2,55 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>debug</title>
   </head>
   <body>
-    <pre id="log">start</pre>
+    <pre id="dbg" style="white-space: pre-wrap; font: 12px monospace">start</pre>
     <div id="root"></div>
     <script>
       window.__errs = [];
+      function log(s) {
+        window.__errs.push(String(s));
+        document.getElementById('dbg').textContent = window.__errs.join('\n---\n');
+      }
       window.addEventListener('error', function (e) {
-        window.__errs.push('error: ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
-        document.title = 'ERR ' + window.__errs.length;
-        document.getElementById('log').textContent = window.__errs.join('\n');
+        log('error: ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || '') + ':' + (e.colno || '') + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
       });
       window.addEventListener('unhandledrejection', function (e) {
-        window.__errs.push('rejection: ' + String(e.reason && (e.reason.stack || e.reason.message || e.reason)));
-        document.title = 'ERR ' + window.__errs.length;
-        document.getElementById('log').textContent = window.__errs.join('\n');
+        log('rejection: ' + String(e.reason && (e.reason.stack || e.reason)));
       });
-      var origErr = console.error;
+      var oe = console.error;
       console.error = function () {
-        var parts = [];
+        var p = [];
         for (var i = 0; i < arguments.length; i++) {
           var a = arguments[i];
-          try { parts.push(a instanceof Error ? a.stack : String(a)); } catch (e) { parts.push('?'); }
+          try { p.push(a instanceof Error ? a.stack : typeof a === 'object' ? JSON.stringify(a) : String(a)); } catch (x) { p.push('?'); }
         }
-        window.__errs.push('console: ' + parts.join(' '));
-        document.title = 'ERR ' + window.__errs.length;
-        document.getElementById('log').textContent = window.__errs.join('\n');
-        origErr.apply(console, arguments);
+        log('console.error: ' + p.join(' | '));
+        oe.apply(console, arguments);
       };
+      (async function () {
+        try {
+          var res = await fetch('./index.html', { cache: 'no-store' });
+          var html = await res.text();
+          var m = html.match(/src="([^"]*assets\/index-[^"]*\.js)"/);
+          log('bundle: ' + (m ? m[1] : 'NOT FOUND') + ' | base: ' + document.baseURI + ' | path: ' + location.pathname);
+          if (m) {
+            var s = document.createElement('script');
+            s.type = 'module';
+            s.crossOrigin = 'anonymous';
+            s.src = m[1];
+            s.onerror = function () { log('bundle load failed'); };
+            document.body.appendChild(s);
+            setTimeout(function () {
+              var r = document.getElementById('root');
+              log('root after 4s: ' + r.children.length + ' children, ' + r.innerHTML.length + ' chars');
+            }, 4000);
+          }
+        } catch (err) {
+          log('fetch fail: ' + err);
+        }
+      })();
     </script>
-    <script type="module" crossorigin src="/rafine-class/assets/index-C67f3OqS.js"></script>
   </body>
 </html>
