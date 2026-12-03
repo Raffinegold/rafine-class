@@ -19,6 +19,16 @@
       window.addEventListener('unhandledrejection', function (e) {
         log('rejection: ' + String(e.reason && (e.reason.stack || e.reason)));
       });
+      var ow = console.warn;
+      console.warn = function () {
+        var p2 = [];
+        for (var j = 0; j < arguments.length; j++) {
+          var b = arguments[j];
+          try { p2.push(b instanceof Error ? b.stack : typeof b === 'object' ? JSON.stringify(b) : String(b)); } catch (y) { p2.push('?'); }
+        }
+        log('console.warn: ' + p2.join(' | '));
+        ow.apply(console, arguments);
+      };
       var oe = console.error;
       console.error = function () {
         var p = [];
