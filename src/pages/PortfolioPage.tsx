@@ -252,7 +252,7 @@ export default function PortfolioPage() {
                     )}
                   >
                     <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border text-[11px] font-bold"
-                      style={on ? { background: '#4f46e5', borderColor: '#4f46e5', color: '#fff' } : { borderColor: '#cbd5e1', color: 'transparent' }}
+                      style={on ? { background: '#0284c7', borderColor: '#0284c7', color: '#fff' } : { borderColor: '#cbd5e1', color: 'transparent' }}
                     >
                       ✓
                     </span>

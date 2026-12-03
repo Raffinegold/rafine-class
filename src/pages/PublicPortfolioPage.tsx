@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { loadPublicPortfolio, type PublicPortfolio } from '../lib/onetouch';
 import { TRACK_META } from '../lib/curriculum';
 import { cn } from '../lib/util';
+import Logo from '../components/Logo';
 
 /** 학부모 공유용 포트폴리오 — 로그인·PIN 없이 열리는 공개 페이지 */
 export default function PublicPortfolioPage({ token }: { token?: string }) {
@@ -69,9 +70,9 @@ export default function PublicPortfolioPage({ token }: { token?: string }) {
       <div className="mx-auto w-full max-w-4xl px-3 py-4 sm:px-5 sm:py-6" data-testid="public-portfolio">
         <div className="overflow-hidden rounded-3xl border border-white bg-white shadow-card">
           {/* 헤더 */}
-          <header className="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 px-5 py-6 text-white sm:px-8 sm:py-8">
+          <header className="bg-gradient-to-br from-slate-900 via-slate-900 to-brand-900 px-5 py-6 text-white sm:px-8 sm:py-8">
             <div className="flex items-center gap-2 text-[11px] font-semibold text-white/70">
-              <span className="grid h-7 w-7 place-items-center rounded-xl bg-white/15 text-sm">🎓</span>
+              <Logo size="xs" tone="dark" />
               라피네코딩컴퓨터학원 두정점
             </div>
             <p className="mt-4 text-[11px] font-bold uppercase tracking-wider text-white/50">Student Portfolio</p>

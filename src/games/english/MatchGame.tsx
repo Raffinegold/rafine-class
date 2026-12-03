@@ -253,7 +253,7 @@ export default function MatchGame({
                 )}
               >
                 <div className={cn('card-inner relative h-full w-full', isFlipped && 'flipped')}>
-                  <div className="card-face absolute inset-0 grid place-items-center rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-indigo-700 text-white shadow-soft">
+                  <div className="card-face absolute inset-0 grid place-items-center rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 text-white shadow-soft">
                     <span className="text-xl opacity-90">🃏</span>
                     <span className="absolute inset-1.5 rounded-xl border border-white/20" />
                   </div>

@@ -141,7 +141,7 @@ export function GameResult({
       <div
         className={cn(
           'flex items-center gap-3 px-5 py-4',
-          accent === 'dark' ? 'bg-gradient-to-r from-violet-600/30 to-cyan-500/20' : 'bg-gradient-to-r from-brand-600 to-indigo-600'
+          accent === 'dark' ? 'bg-gradient-to-r from-accent-500/30 to-cyan-500/20' : 'bg-gradient-to-r from-brand-600 to-brand-700'
         )}
       >
         <span className="animate-floaty text-3xl drop-shadow">{emoji}</span>
@@ -375,7 +375,7 @@ export function HpBar({
   const colors = {
     rose: 'from-rose-500 via-rose-400 to-orange-400',
     emerald: 'from-emerald-500 via-emerald-400 to-lime-400',
-    cyan: 'from-cyan-400 via-sky-400 to-violet-400',
+    cyan: 'from-cyan-400 via-sky-400 to-accent-300',
   };
   return (
     <div className="w-full" data-testid={testId}>

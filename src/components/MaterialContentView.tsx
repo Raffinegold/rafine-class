@@ -97,7 +97,7 @@ function ExpectToggle({ text, label = '예상 출력 보기', defaultOpen = fals
 const DEBUG_TONE: Record<string, string> = {
   문법: 'bg-rose-100 text-rose-700',
   실행: 'bg-amber-100 text-amber-700',
-  논리: 'bg-violet-100 text-violet-700',
+  논리: 'bg-accent-100 text-accent-700',
 };
 
 export function MaterialContentView({
@@ -284,7 +284,7 @@ export function MaterialContentView({
               [
                 ['기본', c.missions.basic, 'bg-slate-50 text-slate-700', c.missionsOut?.basic],
                 ['도전', c.missions.challenge, 'bg-sky-50 text-sky-800', c.missionsOut?.challenge],
-                ['심화', c.missions.deep, 'bg-violet-50 text-violet-800', c.missionsOut?.deep],
+                ['심화', c.missions.deep, 'bg-accent-50 text-accent-800', c.missionsOut?.deep],
               ] as [string, string, string, string | undefined][]
             ).map(([label, text, tone, out]) => (
               <div key={label} className={cn('rounded-xl px-3 py-2', tone)}>
@@ -323,9 +323,9 @@ export function MaterialContentView({
       ) : null}
 
       {material.ai_tip ? (
-        <div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3">
-          <p className="text-[11px] font-extrabold text-indigo-700">🤖 AI 틈틈이</p>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-indigo-900">{material.ai_tip}</p>
+        <div className="rounded-2xl border border-brand-100 bg-brand-50/70 p-3">
+          <p className="text-[11px] font-extrabold text-brand-700">🤖 AI 틈틈이</p>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-brand-900">{material.ai_tip}</p>
         </div>
       ) : null}
 

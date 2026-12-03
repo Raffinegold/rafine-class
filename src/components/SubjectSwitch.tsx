@@ -30,7 +30,7 @@ export default function SubjectSwitch() {
               'flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-1.5 text-[12px] font-bold transition active:scale-[0.98]',
               active
                 ? s === 'coding'
-                  ? 'bg-slate-900 text-white shadow-sm'
+                  ? 'bg-brand-700 text-white shadow-sm'
                   : 'bg-white text-brand-700 shadow-sm'
                 : 'text-slate-400'
             )}

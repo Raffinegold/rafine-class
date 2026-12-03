@@ -99,7 +99,7 @@ export default function BattleArena({
     <div
       className={cn(
         'relative overflow-hidden rounded-3xl shadow-card ring-1 ring-white/10',
-        theme === 'twilight' ? 'bg-indigo-950' : 'bg-slate-950'
+        theme === 'twilight' ? 'bg-brand-900' : 'bg-slate-950'
       )}
       data-testid={testId}
     >
@@ -136,7 +136,7 @@ export default function BattleArena({
 
       {/* 능선 */}
       <div
-        className={cn('absolute inset-x-0 bottom-[34%] h-[30%]', theme === 'twilight' ? 'text-indigo-950' : 'text-emerald-950')}
+        className={cn('absolute inset-x-0 bottom-[34%] h-[30%]', theme === 'twilight' ? 'text-brand-900' : 'text-emerald-950')}
         style={{ background: 'currentColor', clipPath: 'polygon(0 100%, 0 62%, 12% 36%, 26% 70%, 42% 30%, 58% 66%, 74% 26%, 88% 58%, 100% 38%, 100% 100%)', opacity: theme === 'twilight' ? 0.85 : 0.9 }}
       />
       {/* 바닥 */}

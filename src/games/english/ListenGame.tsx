@@ -170,8 +170,8 @@ export default function ListenGame({
       ) : null}
 
       {/* 발음 무대 */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-indigo-950 via-violet-900 to-fuchsia-900 p-4 shadow-card">
-        <div className="pointer-events-none absolute -left-6 -top-8 h-32 w-32 rounded-full bg-fuchsia-500/25 blur-2xl" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-brand-900 via-brand-800 to-accent-700 p-4 shadow-card">
+        <div className="pointer-events-none absolute -left-6 -top-8 h-32 w-32 rounded-full bg-accent-500/25 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-10 right-0 h-32 w-32 rounded-full bg-cyan-400/20 blur-2xl" />
 
         <div className="relative flex flex-col items-center">
@@ -179,13 +179,13 @@ export default function ListenGame({
             {speaking ? (
               <>
                 <span className="pulse-ring absolute inset-0 rounded-full border-2 border-cyan-300/70" />
-                <span className="pulse-ring absolute inset-0 rounded-full border-2 border-fuchsia-300/60" style={{ animationDelay: '0.5s' }} />
+                <span className="pulse-ring absolute inset-0 rounded-full border-2 border-accent-300/60" style={{ animationDelay: '0.5s' }} />
               </>
             ) : null}
             <button
               data-testid="eng-listen-play"
               onClick={() => play(word.word)}
-              className="relative grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-cyan-400 to-violet-500 text-3xl text-white shadow-[0_0_30px_rgba(34,211,238,0.55)] transition active:scale-95"
+              className="relative grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-accent-400 to-accent-600 text-3xl text-white shadow-[0_0_30px_rgba(34,211,238,0.55)] transition active:scale-95"
               aria-label="발음 듣기"
             >
               🔊
@@ -200,7 +200,7 @@ export default function ListenGame({
               return (
                 <span
                   key={i}
-                  className={cn('w-[4px] rounded-full bg-gradient-to-t from-cyan-300 to-fuchsia-300', speaking && 'eq-bar')}
+                  className={cn('w-[4px] rounded-full bg-gradient-to-t from-cyan-300 to-accent-300', speaking && 'eq-bar')}
                   style={{
                     height: speaking ? height : Math.max(4, height * 0.22),
                     animationDelay: `${(i % 7) * 90}ms`,
@@ -241,7 +241,7 @@ export default function ListenGame({
                   }}
                   className={cn(
                     'rounded-full px-2.5 py-1 text-[10px] font-bold transition',
-                    rate === r ? 'bg-white text-indigo-900' : 'text-white/80'
+                    rate === r ? 'bg-white text-brand-900' : 'text-white/80'
                   )}
                 >
                   {r === 0.9 ? '1.0x' : '0.8x'}

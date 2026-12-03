@@ -105,7 +105,7 @@ export default function WorksPage() {
       />
 
       <main className={cn(PAGE_W, 'pb-32 pt-5')}>
-        <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-indigo-700 px-5 py-5 text-white shadow-card">
+        <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 px-5 py-5 text-white shadow-card">
           <p className="text-xs font-semibold text-white/70">{TRACK_META[profile.track].emoji} {TRACK_META[profile.track].label} 트랙</p>
           <h1 className="mt-1 text-2xl font-extrabold">{student.name}의 작품 {works.length}개</h1>
           <p className="mt-1 text-[13px] text-white/80">만든 것을 여기에 남겨 두면, 월말 학부모 리포트에 그대로 들어가요.</p>

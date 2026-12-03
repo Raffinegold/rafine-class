@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import SubjectSwitch from './SubjectSwitch';
+import Logo from './Logo';
 import { cn, PAGE_W, PAGE_W_WIDE } from '../lib/util';
 
 /**
@@ -30,17 +31,13 @@ export default function StudentHeader({
     <header className="sticky top-0 z-20 border-b border-white/60 bg-white/85 backdrop-blur">
       <div className={cn(wide ? PAGE_W_WIDE : PAGE_W, 'pb-2 pt-2.5')}>
         <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <span
-              className={cn(
-                'grid h-8 w-8 shrink-0 place-items-center rounded-xl text-sm text-white shadow-soft',
-                accent === 'dark' ? 'bg-slate-900' : 'bg-brand-600'
-              )}
-            >
-              {icon}
-            </span>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Logo size="sm" tone="light" />
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold leading-tight text-slate-400">{brand}</p>
+              <p className={cn('truncate text-[10px] font-semibold leading-tight', accent === 'dark' ? 'text-slate-500' : 'text-brand-600')}>
+                <span aria-hidden className="mr-0.5">{icon}</span>
+                {brand}
+              </p>
               <p className="truncate text-[13px] font-bold leading-tight text-slate-900 md:text-[14px]">{title}</p>
             </div>
           </div>

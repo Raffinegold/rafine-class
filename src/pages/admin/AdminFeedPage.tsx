@@ -129,7 +129,7 @@ export default function AdminFeedPage() {
         <div className={cn(PAGE_W_WIDE, 'py-2.5')}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-indigo-600 text-base text-white">🏆</span>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-accent-500 text-base text-white">🏆</span>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold leading-tight text-slate-400">라피네코딩 두정점 · 원장 모드</p>
                 <p className="truncate text-[15px] font-extrabold leading-tight text-slate-900">대회 · IT뉴스 관리</p>

@@ -69,7 +69,7 @@ export const TRACK_META: Record<Track, TrackMeta> = {
     label: '유니티',
     short: '유니티',
     emoji: '🧊',
-    tone: 'bg-violet-100 text-violet-700',
+    tone: 'bg-accent-100 text-accent-700',
     summary: 'C#과 3D로 완성도 있는 게임을 만드는 심화 트랙',
   },
   tosel: {

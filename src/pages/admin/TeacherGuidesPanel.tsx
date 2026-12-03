@@ -165,7 +165,7 @@ export default function TeacherGuidesPanel() {
             >
               <p className="flex items-center gap-1 text-[10.5px] font-bold text-slate-400">
                 {TRACK_META[asTrack(m.track)].short} · {m.week ?? '-'}주 {m.session ?? '-'}회차
-                {m.teacher_guide ? <span className="rounded-full bg-indigo-50 px-1.5 text-[9.5px] text-indigo-600">수업안</span> : null}
+                {m.teacher_guide ? <span className="rounded-full bg-brand-50 px-1.5 text-[9.5px] text-brand-700">수업안</span> : null}
               </p>
               <p className="truncate text-[12.5px] font-extrabold text-slate-800">{m.title}</p>
             </button>
@@ -259,12 +259,12 @@ export default function TeacherGuidesPanel() {
               ) : null}
 
               {guide.teacher_guide?.ai?.length ? (
-                <Card className="border-indigo-100 bg-indigo-50/50 p-4">
-                  <p className="text-[12.5px] font-extrabold text-indigo-700">④ AI 틈틈이 — 언제, 무엇을, 어떻게</p>
+                <Card className="border-brand-100 bg-brand-50/60 p-4">
+                  <p className="text-[12.5px] font-extrabold text-brand-700">④ AI 틈틈이 — 언제, 무엇을, 어떻게</p>
                   <div className="mt-2 space-y-1.5">
                     {guide.teacher_guide.ai.map((a, i) => (
                       <div key={i} className="rounded-xl bg-white/80 px-3 py-2">
-                        <p className="text-[12px] font-extrabold text-indigo-800">
+                        <p className="text-[12px] font-extrabold text-brand-800">
                           {a.when} · {a.what}
                         </p>
                         {a.prompt ? <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-600">“{a.prompt}”</p> : null}

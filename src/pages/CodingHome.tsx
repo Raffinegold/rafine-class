@@ -139,7 +139,7 @@ export default function CodingHome() {
 
               <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
                 {/* ------------------------------ 오늘의 코딩 미션 ------------------------------ */}
-                <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950 p-5 text-white shadow-card lg:col-span-2">
+                <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-brand-900 p-5 text-white shadow-card lg:col-span-2">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-xs font-semibold text-white/70">오늘의 코딩 미션</p>

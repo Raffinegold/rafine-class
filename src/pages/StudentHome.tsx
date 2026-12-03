@@ -100,7 +100,7 @@ function EnglishHome() {
 
         {tab === 'today' ? (
           <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-            <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-indigo-700 p-5 text-white shadow-card">
+            <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-brand-800 p-5 text-white shadow-card">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-white/70">오늘의 미션</p>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSession, useVocaStore } from '../app-context';
+import Logo from '../components/Logo';
 import { Badge, Button, Card, LevelPill, Modal, SectionTitle, useToast } from '../components/ui';
 import { parseWordCsv } from '../lib/csv';
 import { copyText } from '../lib/report';
@@ -78,9 +79,9 @@ export default function AdminPage() {
       <header className="sticky top-0 z-30 border-b border-white/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3 md:max-w-6xl md:px-6 lg:max-w-7xl 2xl:max-w-[1500px]">
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-2xl bg-brand-600 text-base text-white shadow-soft">📚</span>
+            <Logo size="md" tone="light" />
             <div>
-              <p className="text-[11px] font-semibold text-slate-400">라피네코딩 두정점 · 관리자</p>
+              <p className="text-[11px] font-semibold text-brand-600">라피네코딩 두정점 · 관리자</p>
               <p className="text-sm font-bold leading-tight text-slate-900">라피네 클래스 · 관리 도구</p>
             </div>
           </div>

@@ -56,7 +56,7 @@ export default function ShopPage() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 md:max-w-5xl md:px-6 md:pb-10 lg:max-w-6xl 2xl:max-w-[1360px]">
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-indigo-700 p-5 text-white shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] lg:items-center lg:gap-8">
+        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-brand-800 p-5 text-white shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] lg:items-center lg:gap-8">
           <div>
           <p className="text-xs font-semibold text-white/70">내 캐시</p>
           <p className="mt-1 text-4xl font-extrabold tabular-nums" data-testid="shop-balance">

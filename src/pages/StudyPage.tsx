@@ -232,7 +232,7 @@ export default function StudyPage() {
                   ) : null}
                   <p className="absolute bottom-4 text-[11px] text-slate-300">눌러서 뜻 보기</p>
                 </button>
-                <div className="card-face card-back absolute inset-0 flex flex-col justify-center rounded-[28px] bg-gradient-to-br from-brand-600 to-indigo-700 p-6 text-center text-white shadow-card">
+                <div className="card-face card-back absolute inset-0 flex flex-col justify-center rounded-[28px] bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-center text-white shadow-card">
                   <p className="text-lg font-extrabold">{currentCard.word.meaning}</p>
                   <p className="mt-1 text-xs text-white/60">
                     {currentCard.word.pos} · {currentCard.word.word} {currentCard.word.ipa}

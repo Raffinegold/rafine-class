@@ -69,7 +69,7 @@ const THEME = {
     laser: '#67e8f9',
     glow: '#38bdf8',
     explosion: ['#fde68a', '#fb923c', '#fca5a5', '#fef3c7'],
-    hud: 'from-sky-500/20 to-indigo-500/10',
+    hud: 'from-sky-500/20 to-brand-500/10',
     ring: '#fbbf24',
   },
   cyber: {
@@ -77,7 +77,7 @@ const THEME = {
     laser: '#22d3ee',
     glow: '#a855f7',
     explosion: ['#67e8f9', '#c084fc', '#f0abfc', '#e0f2fe'],
-    hud: 'from-fuchsia-500/20 to-cyan-400/10',
+    hud: 'from-accent-500/20 to-cyan-400/10',
     ring: '#22d3ee',
   },
 };

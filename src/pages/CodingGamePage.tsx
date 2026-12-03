@@ -140,7 +140,7 @@ function CodingMenu({
       {/* 히어로 */}
       <div className="relative overflow-hidden rounded-3xl bg-slate-900 p-5 text-white shadow-card ring-1 ring-white/10">
         <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-cyan-500/25 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-14 left-6 h-36 w-36 rounded-full bg-violet-500/25 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-14 left-6 h-36 w-36 rounded-full bg-accent-500/20 blur-2xl" />
         <div className="pointer-events-none absolute inset-0 opacity-[0.12]" style={{ backgroundImage: 'linear-gradient(rgba(34,211,238,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.6) 1px, transparent 1px)', backgroundSize: '26px 26px' }} />
         <p className="relative text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300/80">Rafine Coding Arcade</p>
         <h1 className="relative mt-1 text-[22px] font-extrabold leading-tight">코딩 게임 5종</h1>
@@ -240,7 +240,7 @@ function CodingArt({ kind }: { kind: CodingGameKey }) {
             {w}
           </span>
         ))}
-        <span className="absolute bottom-2 left-1/2 h-[2px] w-[64%] -translate-x-1/2 rotate-[18deg] bg-fuchsia-400 shadow-[0_0_8px_rgba(232,121,249,0.9)]" />
+        <span className="absolute bottom-2 left-1/2 h-[2px] w-[64%] -translate-x-1/2 rotate-[18deg] bg-accent-300 shadow-[0_0_8px_rgba(253,186,116,0.9)]" />
       </div>
     );
   }
@@ -259,7 +259,7 @@ function CodingArt({ kind }: { kind: CodingGameKey }) {
   }
   if (kind === 'unity') {
     return (
-      <div className="relative h-full w-full bg-gradient-to-br from-indigo-950 to-slate-950">
+      <div className="relative h-full w-full bg-gradient-to-br from-brand-900 to-slate-950">
         <div className="absolute inset-2 grid grid-cols-3 grid-rows-3">
           {Array.from({ length: 9 }).map((_, i) => (
             <span key={i} className="border border-cyan-400/20" />

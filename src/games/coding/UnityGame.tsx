@@ -190,7 +190,7 @@ export default function UnityGame({
 
       {/* 좌표 무대 */}
       <div
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 p-2.5 shadow-card ring-1 ring-white/10"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-brand-900 to-sky-900 p-2.5 shadow-card ring-1 ring-white/10"
         data-testid="cod-unity-grid"
         data-target={`${round.target.x},${round.target.y}`}
       >
@@ -198,7 +198,7 @@ export default function UnityGame({
           {/* 격자 */}
           <div className="absolute inset-0 grid grid-cols-5 grid-rows-5">
             {Array.from({ length: 25 }).map((_, i) => (
-              <div key={i} className="border border-indigo-400/15" />
+              <div key={i} className="border border-brand-400/15" />
             ))}
           </div>
           {/* 축 */}
@@ -250,7 +250,7 @@ export default function UnityGame({
           >
             <div
               className={cn(
-                'relative rounded-full bg-gradient-to-br from-cyan-300 to-indigo-500 p-0.5 shadow-[0_0_16px_rgba(34,211,238,0.6)]',
+                'relative rounded-full bg-gradient-to-br from-cyan-300 to-brand-600 p-0.5 shadow-[0_0_16px_rgba(34,211,238,0.6)]',
                 phase === 'wrong' && 'animate-shake ring-4 ring-rose-400/70'
               )}
             >

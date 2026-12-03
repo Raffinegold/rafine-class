@@ -33,7 +33,7 @@ const KIND_META: Record<string, { label: string; icon: string; tone: string }> =
   theory: { label: '이론 · 따라 만들기', icon: '📘', tone: 'bg-emerald-50 text-emerald-700' },
   code: { label: '예제 코드', icon: '💻', tone: 'bg-sky-50 text-sky-700' },
   upgrade: { label: '업그레이드 미션', icon: '🚀', tone: 'bg-amber-50 text-amber-700' },
-  image: { label: '그림 자료', icon: '🖼️', tone: 'bg-violet-50 text-violet-700' },
+  image: { label: '그림 자료', icon: '🖼️', tone: 'bg-accent-50 text-accent-700' },
   link: { label: '참고 링크', icon: '🔗', tone: 'bg-slate-100 text-slate-600' },
 };
 
@@ -314,7 +314,7 @@ export default function MaterialsPanel({ onGoGuides }: { onGoGuides?: () => void
           {/* 학생 화면 그대로 */}
           <div className="rounded-1xl bg-slate-50/60">
             <Card className="overflow-hidden p-0">
-              <div className="bg-gradient-to-br from-brand-600 to-indigo-700 px-4 py-4 text-white">
+              <div className="bg-gradient-to-br from-brand-600 to-brand-800 px-4 py-4 text-white">
                 <p className="text-[11px] font-bold text-white/70">선생님이 배정한 과정</p>
                 <p className="mt-0.5 text-[19px] font-extrabold leading-tight">
                   {previewMeta.emoji} {previewMeta.label}

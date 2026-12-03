@@ -2,6 +2,7 @@ import type { Student } from '../types';
 import { LEVEL_META } from '../types';
 import type { WeekStats } from '../lib/stats';
 import { LevelPill } from './ui';
+import Logo from './Logo';
 import { cn } from '../lib/util';
 
 export default function ParentReportCard({
@@ -16,10 +17,10 @@ export default function ParentReportCard({
   const max = Math.max(1, ...stats.trend.map((t) => t.words));
   return (
     <div className="overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-slate-100">
-      <div className="bg-gradient-to-br from-brand-600 to-indigo-700 px-5 pb-6 pt-5 text-white">
+      <div className="bg-gradient-to-br from-brand-600 to-brand-800 px-5 pb-6 pt-5 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/15 text-sm">📚</span>
+            <Logo size="sm" tone="dark" />
             <div>
               <p className="text-[10px] font-semibold text-white/60">라피네코딩컴퓨터학원 두정점</p>
               <p className="text-sm font-bold">주간 영단어 리포트</p>

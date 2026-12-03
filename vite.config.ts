@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'],
+        includeAssets: ['logo.png', 'favicon.svg', 'icons/icon-64.png', 'icons/icon-192.png', 'icons/icon-512.png'],
         manifest: {
           name: '라피네 클래스 (Rafine Class)',
           short_name: '라피네 클래스',
@@ -30,8 +30,8 @@ export default defineConfig(({ mode }) => {
           scope: base,
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#f8fafc',
-          theme_color: '#4f46e5',
+          background_color: '#f0f9ff',
+          theme_color: '#0284c7',
           icons: [
             { src: `${base}icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
             { src: `${base}icons/icon-512.png`, sizes: '512x512', type: 'image/png' },

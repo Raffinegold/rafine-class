@@ -124,7 +124,7 @@ function EnglishMenu({
   return (
     <div className="space-y-3" data-testid="eng-game-menu">
       {/* 히어로 */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-5 text-white shadow-card">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 via-brand-600 to-accent-500 p-5 text-white shadow-card">
         <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-14 left-8 h-36 w-36 rounded-full bg-amber-300/20 blur-2xl" />
         <p className="text-[10.5px] font-bold uppercase tracking-widest text-white/70">Rafine Class Arcade</p>
@@ -194,7 +194,7 @@ function EnglishMenu({
 function GameArt({ kind }: { kind: EnglishGameKey }) {
   if (kind === 'match') {
     return (
-      <div className="relative h-full w-full bg-gradient-to-br from-brand-500 via-brand-600 to-indigo-700">
+      <div className="relative h-full w-full bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800">
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
@@ -209,7 +209,7 @@ function GameArt({ kind }: { kind: EnglishGameKey }) {
   }
   if (kind === 'rain') {
     return (
-      <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-indigo-950 via-violet-900 to-slate-900">
+      <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-brand-900 via-brand-800 to-slate-900">
         <span className="absolute right-3 top-2 h-5 w-5 rounded-full bg-amber-200/80 shadow-[0_0_18px_6px_rgba(253,230,138,0.4)]" />
         {[
           { t: 'apple', x: 14, y: 30 },
@@ -243,12 +243,12 @@ function GameArt({ kind }: { kind: EnglishGameKey }) {
   }
   if (kind === 'listen') {
     return (
-      <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-violet-900 via-indigo-900 to-slate-900">
+      <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-brand-800 via-brand-900 to-slate-900">
         <div className="absolute inset-x-0 bottom-2 flex h-8 items-end justify-center gap-[2px]">
           {Array.from({ length: 16 }).map((_, i) => (
             <span
               key={i}
-              className="w-[3px] rounded-full bg-gradient-to-t from-cyan-300 to-fuchsia-300"
+              className="w-[3px] rounded-full bg-gradient-to-t from-cyan-300 to-accent-300"
               style={{ height: 6 + (i % 5) * 5 }}
             />
           ))}

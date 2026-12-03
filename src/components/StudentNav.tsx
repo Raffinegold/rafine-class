@@ -44,7 +44,7 @@ export default function StudentNav({ active }: { active: StudentTabKey }) {
             className={cn(
               'flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-2 text-[10.5px] font-bold leading-tight transition',
               'md:flex-none md:flex-row md:gap-1.5 md:rounded-2xl md:px-4 md:py-2 md:text-[12.5px]',
-              active === item.key ? 'bg-brand-50 text-brand-700' : 'text-slate-400 hover:text-slate-600'
+              active === item.key ? 'bg-brand-100 text-brand-700' : 'text-slate-400 hover:text-slate-600'
             )}
             aria-current={active === item.key ? 'page' : undefined}
           >

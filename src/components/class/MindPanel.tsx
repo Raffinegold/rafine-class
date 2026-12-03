@@ -197,7 +197,7 @@ export default function MindPanel({ student }: { student: Student }) {
         <Bar ratio={done.length / 24} tone="mint" />
 
         {nextPlan ? (
-          <div className="rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-700 p-4 text-white">
+          <div className="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 p-4 text-white">
             <p className="text-[11px] font-bold text-white/70">이번 주 할 것</p>
             <p className="mt-1 text-[15px] font-extrabold leading-snug">
               {nextPlan.week}주 · {nextPlan.title}

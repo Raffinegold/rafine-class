@@ -243,7 +243,7 @@ export const CODING_LEVEL_META: Record<
     short: 'C4',
     grades: '중등~고',
     desc: 'Start/Update · Vector3 · GetComponent · 충돌',
-    badge: 'bg-violet-100 text-violet-700',
+    badge: 'bg-accent-100 text-accent-700',
   },
 };
 

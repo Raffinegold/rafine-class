@@ -437,7 +437,7 @@ export default function RobotGame({
                 onClick={() => removeCmd(i)}
                 className={cn(
                   'flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-bold shadow-sm active:scale-95',
-                  cmd === 'REP' ? 'bg-violet-100 text-violet-700 ring-1 ring-violet-200' : 'bg-white text-slate-700 ring-1 ring-slate-200'
+                  cmd === 'REP' ? 'bg-accent-100 text-accent-700 ring-1 ring-accent-200' : 'bg-white text-slate-700 ring-1 ring-slate-200'
                 )}
                 title="눌러서 빼기"
               >
@@ -457,7 +457,7 @@ export default function RobotGame({
               disabled={running || stageDone || !!reward}
               className={cn(
                 'flex flex-col items-center gap-0.5 rounded-2xl py-2.5 text-[10px] font-bold transition active:scale-95 disabled:opacity-40',
-                cmd === 'REP' ? 'bg-violet-600 text-white' : 'bg-slate-900 text-white'
+                cmd === 'REP' ? 'bg-accent-500 text-white' : 'bg-slate-900 text-white'
               )}
             >
               <span className="text-base">{CMD_META[cmd].icon}</span>

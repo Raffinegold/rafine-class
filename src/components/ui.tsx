@@ -19,7 +19,7 @@ export function Button({
   const base =
     'inline-flex items-center justify-center gap-2 font-semibold rounded-2xl transition active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2';
   const variants: Record<ButtonVariant, string> = {
-    primary: 'bg-brand-600 text-white shadow-soft hover:bg-brand-700',
+    primary: 'bg-gradient-to-br from-accent-500 to-accent-600 text-white shadow-soft hover:from-accent-600 hover:to-accent-700',
     soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
     ghost: 'bg-white/70 text-slate-600 hover:bg-white border border-slate-200',
     sun: 'bg-sunny text-slate-900 hover:brightness-105 shadow-soft',
@@ -39,7 +39,7 @@ export function Badge({
   className,
 }: {
   children: ReactNode;
-  tone?: 'brand' | 'mint' | 'sun' | 'slate' | 'rose' | 'sky';
+  tone?: 'brand' | 'mint' | 'sun' | 'slate' | 'rose' | 'sky' | 'accent';
   className?: string;
 }) {
   const tones = {
@@ -49,6 +49,7 @@ export function Badge({
     slate: 'bg-slate-100 text-slate-600',
     rose: 'bg-rose-100 text-rose-600',
     sky: 'bg-sky-100 text-sky-700',
+    accent: 'bg-accent-100 text-accent-700',
   };
   return (
     <span className={cn('inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold', tones[tone], className)}>
@@ -111,7 +112,7 @@ export function ProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#facc15"
+          stroke="#fb923c"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -134,9 +135,9 @@ export function ProgressRing({
 }
 
 export function Bar({ ratio, tone = 'brand' }: { ratio: number; tone?: 'brand' | 'mint' | 'sun' }) {
-  const colors = { brand: 'bg-brand-500', mint: 'bg-emerald-400', sun: 'bg-amber-400' };
+  const colors = { brand: 'bg-gradient-to-r from-brand-500 to-brand-400', mint: 'bg-emerald-400', sun: 'bg-accent-400' };
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+    <div className="h-2 w-full overflow-hidden rounded-full bg-brand-50">
       <div className={cn('h-full rounded-full transition-all', colors[tone])} style={{ width: `${Math.min(100, Math.max(0, ratio * 100))}%` }} />
     </div>
   );
@@ -293,7 +294,7 @@ export function PinPad({
 /* --------------------------------- 레벨 표시 ------------------------------- */
 
 export function LevelPill({ level, className }: { level: number; className?: string }) {
-  const tones = ['bg-emerald-100 text-emerald-700', 'bg-sky-100 text-sky-700', 'bg-brand-100 text-brand-700', 'bg-violet-100 text-violet-700', 'bg-amber-100 text-amber-700'];
+  const tones = ['bg-emerald-100 text-emerald-700', 'bg-sky-100 text-sky-700', 'bg-brand-100 text-brand-700', 'bg-accent-100 text-accent-700', 'bg-amber-100 text-amber-700'];
   return (
     <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold', tones[level - 1] ?? tones[0], className)}>
       Level {level}
