@@ -121,7 +121,7 @@ export default function MaterialsPage() {
         }
       />
 
-      <main className={cn(PAGE_W_WIDE, 'pt-4')}>
+      <main className={cn(PAGE_W_WIDE, 'pb-28 pt-4 md:pb-24')}>
         {/* --------------------------- 배정 숫자 카드 --------------------------- */}
         <Card className="overflow-hidden p-0 md:grid md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <div className="bg-gradient-to-br from-brand-600 to-brand-800 px-4 py-4 text-white md:px-5">

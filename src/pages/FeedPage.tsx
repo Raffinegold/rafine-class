@@ -73,7 +73,7 @@ export default function FeedPage() {
         }
       />
 
-      <main className={cn(PAGE_W, 'pb-28 pt-4 md:pb-10')} data-testid="feed-page">
+      <main className={cn(PAGE_W, 'pb-28 pt-4 md:pb-24')} data-testid="feed-page">
         <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-brand-900 px-5 py-5 text-white shadow-card">
           <p className="text-xs font-semibold text-white/60">코딩 대회 · 새 소식</p>
           <h1 className="mt-1 text-xl font-extrabold sm:text-2xl">도전할 대회와 오늘의 IT 소식</h1>

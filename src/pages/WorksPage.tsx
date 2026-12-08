@@ -104,7 +104,7 @@ export default function WorksPage() {
         }
       />
 
-      <main className={cn(PAGE_W, 'pb-32 pt-5')}>
+      <main className={cn(PAGE_W, 'pb-32 pt-5 md:pb-24')}>
         <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 px-5 py-5 text-white shadow-card">
           <p className="text-xs font-semibold text-white/70">{TRACK_META[profile.track].emoji} {TRACK_META[profile.track].label} 트랙</p>
           <h1 className="mt-1 text-2xl font-extrabold">{student.name}의 작품 {works.length}개</h1>

@@ -102,7 +102,7 @@ export default function CodingHome() {
         }
       />
 
-      <main className={cn(PAGE_W, 'pb-28 pt-4 md:pb-10')} data-testid="coding-home">
+      <main className={cn(PAGE_W, 'pb-28 pt-4 md:pb-24')} data-testid="coding-home">
         {mission ? (
           <MissionRunner
             student={student}

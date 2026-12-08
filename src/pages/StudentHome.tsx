@@ -82,7 +82,7 @@ function EnglishHome() {
         }
       />
 
-      <main className={cn(PAGE_W, 'pb-28 pt-4 md:pb-10')}>
+      <main className={cn(PAGE_W, 'pb-28 pt-4 md:pb-24')}>
         <div className="mb-4 flex items-center gap-3">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-lg font-extrabold text-white shadow-soft">
             {student.name.slice(0, 1)}

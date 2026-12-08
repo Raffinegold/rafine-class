@@ -195,7 +195,7 @@ export default function StudyPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 py-5">
+      <main className="mx-auto max-w-2xl px-4 pt-5 pb-28 md:pb-24">
         {stage === 'card' && currentCard ? (
           <div>
             <p className="mb-3 text-center text-xs font-semibold text-slate-400">

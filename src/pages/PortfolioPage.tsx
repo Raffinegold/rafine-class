@@ -202,7 +202,7 @@ export default function PortfolioPage() {
         }
       />
 
-      <main className={cn(PAGE_W, 'pb-32 pt-4')} data-testid="portfolio-page">
+      <main className={cn(PAGE_W, 'pb-32 pt-4 md:pb-24')} data-testid="portfolio-page">
         {/* 상태 카드 */}
         <StatusCard
           status={status}
