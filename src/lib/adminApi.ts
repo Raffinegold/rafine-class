@@ -1,11 +1,36 @@
 import { supabase } from './supabase';
 import type { Competition, NewsItem, PortfolioItem } from './onetouch';
-import type { TemperamentType } from './temperament';
+import { TEMPERAMENTS, type TemperamentType } from './temperament';
+import { CURRICULUM, TRACK_META, type Track } from './curriculum';
+import { daysBetween, kstDateOf, nameWithSubject } from './util';
 
 /**
  * 원장 화면 전용 API (authenticated + is_admin RLS).
  * 학생·학부모에게는 열리지 않는 테이블을 직접 읽고 씁니다.
  */
+
+export interface BoardMaterial {
+  id: string;
+  title: string;
+  kind: string;
+  session: number | null;
+  opened: boolean;
+  done: boolean;
+}
+
+export type RiskCode =
+  | 'no_done'
+  | 'stale_done'
+  | 'not_seen'
+  | 'materials_unopened'
+  | 'materials_undone'
+  | 'progress_behind';
+
+export interface RiskSignal {
+  code: RiskCode;
+  level: 'high' | 'warn';
+  label: string;
+}
 
 export interface AdminBoardRow {
   id: string;
@@ -28,6 +53,14 @@ export interface AdminBoardRow {
   done_weeks: number;
   portfolio_status: 'pending' | 'approved' | 'rejected' | null;
   share_token: string | null;
+  /** 마지막 앱 접속 (students.last_seen_at) */
+  last_seen_at: string | null;
+  /** 마지막 수업 완료로부터 지난 일수 (기록 없으면 null) */
+  days_since_done: number | null;
+  /** 이번 주 배정 주차의 수업자료와 이 학생의 열람·완료 상태 */
+  week_materials: BoardMaterial[];
+  /** 자동 감지된 관리 필요 신호 (없으면 빈 배열) */
+  risk: RiskSignal[];
 }
 
 export interface AdminPortfolioRow {
@@ -67,15 +100,28 @@ export function kstToday(): string {
 export async function loadBoard(): Promise<AdminBoardRow[]> {
   const db = client();
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
-  const [students, profiles, assigns, completions, progress, portfolios] = await Promise.all([
-    db.from('students').select('id,name,grade,class_name,active,coding_level,temperament_type,temperament_code').order('name'),
+  const [students, profiles, assigns, completions, progress, portfolios, materials, views] = await Promise.all([
+    db
+      .from('students')
+      .select('id,name,grade,class_name,active,coding_level,temperament_type,temperament_code,last_seen_at')
+      .order('name'),
     db.from('class_profiles').select('student_id,track,code'),
     db.from('material_assignments').select('student_id,track,week,session'),
     db.from('lesson_completions').select('student_id,date,done_at').gte('date', since).order('date', { ascending: false }),
     db.from('class_progress').select('student_id,week').eq('done', true),
     db.from('portfolios').select('student_id,status,share_token'),
+    db.from('materials').select('id,title,kind,track,week,session,published').eq('published', true),
+    db.from('material_views').select('student_id,material_id,opened_at,done_at'),
   ]);
-  const err = students.error ?? profiles.error ?? assigns.error ?? completions.error ?? progress.error ?? portfolios.error;
+  const err =
+    students.error ??
+    profiles.error ??
+    assigns.error ??
+    completions.error ??
+    progress.error ??
+    portfolios.error ??
+    materials.error ??
+    views.error;
   if (err) throw new Error(err.message);
 
   const trackOf = new Map((profiles.data ?? []).map((p: { student_id: string; track: string | null }) => [p.student_id, p.track ?? '']));
@@ -96,6 +142,12 @@ export async function loadBoard(): Promise<AdminBoardRow[]> {
   const portfolioOf = new Map(
     (portfolios.data ?? []).map((p: { student_id: string; status: AdminPortfolioRow['status']; share_token: string | null }) => [p.student_id, p])
   );
+  const materialRows = (materials.data ?? []) as BoardMaterialRow[];
+  const viewKey = (studentId: string, materialId: string) => `${studentId}:${materialId}`;
+  const viewOf = new Map<string, { opened: boolean; done: boolean }>();
+  (views.data ?? []).forEach((v: { student_id: string; material_id: string; opened_at: string | null; done_at: string | null }) => {
+    viewOf.set(viewKey(v.student_id, v.material_id), { opened: !!v.opened_at, done: !!v.done_at });
+  });
   const today = kstToday();
 
   return ((students.data ?? []) as StudentRow[]).map((s) => {
@@ -103,7 +155,15 @@ export async function loadBoard(): Promise<AdminBoardRow[]> {
     const list = doneByStudent.get(s.id) ?? [];
     const todays = list.find((c) => c.date === today);
     const pf = portfolioOf.get(s.id);
-    return {
+    const track = (a?.track as string) || trackOf.get(s.id) || defaultTrack(s.coding_level);
+    const week = a?.week ?? 1;
+    const weekMaterials: BoardMaterial[] = materialRows
+      .filter((m) => m.week === week && (!m.track || m.track === track))
+      .map((m) => {
+        const v = viewOf.get(viewKey(s.id, m.id));
+        return { id: m.id, title: m.title, kind: m.kind, session: m.session, opened: !!v?.opened, done: !!v?.done };
+      });
+    const row: AdminBoardRow = {
       id: s.id,
       name: s.name,
       grade: s.grade,
@@ -113,8 +173,8 @@ export async function loadBoard(): Promise<AdminBoardRow[]> {
       temperament_type: s.temperament_type as TemperamentType | null,
       temperament_code: s.temperament_code,
       profile_track: trackOf.get(s.id) || defaultTrack(s.coding_level),
-      track: (a?.track as string) || trackOf.get(s.id) || defaultTrack(s.coding_level),
-      week: a?.week ?? 1,
+      track,
+      week,
       session: (a?.session as 1 | 2) ?? 1,
       done_today: !!todays,
       done_at: todays?.done_at ?? null,
@@ -122,8 +182,132 @@ export async function loadBoard(): Promise<AdminBoardRow[]> {
       done_weeks: weeksByStudent.get(s.id) ?? 0,
       portfolio_status: pf?.status ?? null,
       share_token: pf?.share_token ?? null,
+      last_seen_at: s.last_seen_at,
+      days_since_done: daysBetween(today, list[0]?.date ?? null),
+      week_materials: weekMaterials,
+      risk: [],
     };
+    row.risk = riskOf(row, today);
+    return row;
   });
+}
+
+interface BoardMaterialRow {
+  id: string;
+  title: string;
+  kind: string;
+  track: string | null;
+  week: number | null;
+  session: number | null;
+  published: boolean;
+}
+
+/**
+ * 관리 필요 학생 자동 감지 — 기존 DB 값만으로 판단하는 기준입니다.
+ *  ① 수업 완료 14일 초과 = 위험(high) / 7일 초과 = 주의(warn), 기록 자체가 없으면 위험
+ *  ② 7일 넘게 앱에 들어오지 않음 = 주의
+ *  ③ 이번 주 배정 주차 자료를 하나도 열지 않음 = 주의
+ *  ④ 이번 주 자료를 열었지만 완료(다 봄)하지 않은 것이 남음 = 주의
+ *  ⑤ 배정 주차보다 완료 주차가 3주 이상 뒤짐 = 주의
+ * 기준은 화면 카드 하단에 그대로 적어 두어, 원장님이 왜 떴는지 알 수 있게 합니다.
+ */
+export function riskOf(row: AdminBoardRow, today = kstToday()): RiskSignal[] {
+  const out: RiskSignal[] = [];
+  const d = row.days_since_done;
+  if (d === null) {
+    out.push({ code: 'no_done', level: 'high', label: '수업 완료 기록 없음' });
+  } else if (d >= 14) {
+    out.push({ code: 'stale_done', level: 'high', label: `${d}일째 완료 없음` });
+  } else if (d >= 7) {
+    out.push({ code: 'stale_done', level: 'warn', label: `${d}일째 완료 없음` });
+  }
+
+  const seenDays = row.last_seen_at ? daysBetween(today, kstDateOf(row.last_seen_at)) : null;
+  if (seenDays === null) {
+    out.push({ code: 'not_seen', level: 'warn', label: '접속 기록 없음' });
+  } else if (seenDays >= 7) {
+    out.push({ code: 'not_seen', level: 'warn', label: `${seenDays}일째 접속 없음` });
+  }
+
+  const total = row.week_materials.length;
+  const opened = row.week_materials.filter((m) => m.opened).length;
+  const doneCount = row.week_materials.filter((m) => m.done).length;
+  if (total > 0 && opened === 0) {
+    out.push({ code: 'materials_unopened', level: 'warn', label: `이번 주 자료 ${total}개 미열람` });
+  } else if (total > 0 && doneCount < total) {
+    out.push({ code: 'materials_undone', level: 'warn', label: `이번 주 자료 ${total - doneCount}개 미완료` });
+  }
+
+  if (row.week - row.done_weeks >= 3) {
+    out.push({
+      code: 'progress_behind',
+      level: 'warn',
+      label: `배정 ${row.week}주 · 완료 ${row.done_weeks}주`,
+    });
+  }
+
+  return out.sort((a, b) => (a.level === b.level ? 0 : a.level === 'high' ? -1 : 1));
+}
+
+/** 위험도가 높은 학생부터 (high 개수 → 신호 개수 → 이름) */
+export function riskRank(row: AdminBoardRow): number {
+  const high = row.risk.filter((r) => r.level === 'high').length;
+  return high * 10 + row.risk.length;
+}
+
+const ENCOURAGE: Record<TemperamentType, string> = {
+  EXPLORER: '왜 그런지 끝까지 파고드는 모습이 좋았어요.',
+  CREATOR: '자기만의 방식으로 만들어 내는 힘이 좋았어요.',
+  CHALLENGER: '어려운 부분도 일단 해 보는 힘이 좋았어요.',
+  SYSTEMATIC: '차근차근 순서대로 정리하는 힘이 좋았어요.',
+};
+
+/**
+ * 학부모에게 보낼 3줄 요약 — 원장님이 버튼 한 번으로 복사합니다.
+ *  ① 오늘 배운 핵심 주제  ② 완료한 실습/기질 미션 현황  ③ 다음 수업 예고 + 격려 한 줄
+ * DB에 있는 값만 씁니다(자료·진도·기질·완료 체크). 새 문장을 지어내지 않습니다.
+ */
+export function buildParentSummary(row: AdminBoardRow): string {
+  const track = (row.track || row.profile_track || 'python') as Track;
+  const trackMeta = TRACK_META[track] ?? TRACK_META.python;
+  const plan = CURRICULUM[track] ?? [];
+  const thisWeek = plan.find((w) => w.week === row.week);
+  const nextWeek = plan.find((w) => w.week === row.week + 1);
+  const temper = row.temperament_type ? TEMPERAMENTS[row.temperament_type] : null;
+  const total = row.week_materials.length;
+  const doneCount = row.week_materials.filter((m) => m.done).length;
+  const opened = row.week_materials.filter((m) => m.opened).length;
+
+  const title = thisWeek ? `${row.week}주차 ${row.session}회차 · ${thisWeek.title}` : `${row.week}주차 ${row.session}회차 수업`;
+  // 오늘 차시 자료 제목이 있으면 그걸 그대로 씁니다 — ‘만든다’ 같은 지시문보다 학부모가 읽기 좋아요
+  const mat = row.week_materials.find((m) => m.session === row.session) ?? row.week_materials[0];
+  const matTitle = mat ? mat.title.replace(/\s*[（(]2시간[)）]\s*$/, '').trim() : null;
+  const topic = matTitle ?? (thisWeek ? (row.session === 2 ? thisWeek.plan2 : thisWeek.goal) : `${trackMeta.label} 수업`);
+  const line1 = `오늘 수업: ${title} — ${topic}`;
+
+  const parts: string[] = [];
+  if (total > 0) {
+    parts.push(`이번 주 실습 자료 ${total}개 중 ${doneCount}개 완료${opened > doneCount ? ` (${opened - doneCount}개는 열어만 봄)` : ''}`);
+  } else {
+    parts.push('이번 주 실습 자료는 배정 전');
+  }
+  parts.push(`24주 진도 ${row.done_weeks}/24주`);
+  if (temper) parts.push(`기질 맞춤 숙제(${temper.emoji} ${temper.name}) 확인`);
+  if (row.done_today) parts.push('수업 완료 체크까지 마침');
+  const line2 = `완료한 것: ${parts.join(' · ')}`;
+
+  const nextTitle =
+    row.session === 1
+      ? thisWeek
+        ? `같은 주 2회차 ‘${thisWeek.title}’ 마무리·수정`
+        : `${row.week}주차 2회차`
+      : nextWeek
+        ? `${nextWeek.week}주차 ‘${nextWeek.title}’`
+        : '24주 마무리 발표';
+  const encourage = row.temperament_type ? ENCOURAGE[row.temperament_type] : '오늘도 끝까지 해냈어요.';
+  const line3 = `다음 수업: ${nextTitle} 예정이에요. ${nameWithSubject(row.name)} ${encourage}`;
+
+  return [line1, line2, line3].join('\n');
 }
 
 interface StudentRow {
@@ -135,6 +319,7 @@ interface StudentRow {
   coding_level: string;
   temperament_type: string | null;
   temperament_code: string | null;
+  last_seen_at: string | null;
 }
 
 function defaultTrack(codingLevel: string): string {

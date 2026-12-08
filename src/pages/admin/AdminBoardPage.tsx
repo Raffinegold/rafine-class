@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSession } from '../../app-context';
 import AdminNav from '../../components/AdminNav';
 import { Card, useToast } from '../../components/ui';
+import { CloseRoutineSection, ParentSummaryModal, RiskSignalCard } from '../../components/admin/BoardExtras';
 import { loadBoard, setTemperament, type AdminBoardRow } from '../../lib/adminApi';
 import { TEMPERAMENTS, TEMPERAMENT_LIST, type TemperamentType } from '../../lib/temperament';
 import { TRACK_META, type Track } from '../../lib/curriculum';
@@ -21,6 +22,9 @@ export default function AdminBoardPage() {
   const [advancingId, setAdvancingId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [onlyActive, setOnlyActive] = useState(true);
+  const [summaryRow, setSummaryRow] = useState<AdminBoardRow | null>(null);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const highlightTimer = useRef<number | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -56,8 +60,24 @@ export default function AdminBoardPage() {
       done: active.filter((r) => r.done_today).length,
       pending: rows.filter((r) => r.portfolio_status === 'pending').length,
       approved: rows.filter((r) => r.portfolio_status === 'approved').length,
+      risk: active.filter((r) => r.risk.length > 0).length,
     };
   }, [rows]);
+
+  /** 위험 카드에서 '목록에서 찾기' — 필터를 풀고 그 학생 줄로 스크롤·강조 */
+  const locate = (row: AdminBoardRow) => {
+    setOnlyActive(false);
+    setQuery('');
+    setHighlightId(row.id);
+    if (highlightTimer.current) window.clearTimeout(highlightTimer.current);
+    window.setTimeout(() => {
+      const el =
+        document.querySelector(`[data-student-row="${row.id}"]`) ??
+        document.querySelector(`[data-testid="board-row-${row.name}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+    highlightTimer.current = window.setTimeout(() => setHighlightId(null), 4000);
+  };
 
   const changeTemper = async (row: AdminBoardRow, type: TemperamentType | null) => {
     setBusyId(row.id);
@@ -118,11 +138,23 @@ export default function AdminBoardPage() {
       </header>
 
       <main className={cn(PAGE_W_WIDE, 'pt-4')}>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {/* ② 관리 필요 학생 자동 감지 — 보드 최상단 */}
+        <RiskSignalCard
+          rows={rows}
+          onAdvance={(row) => void advanceWeek(row)}
+          advancingId={advancingId}
+          onSummary={setSummaryRow}
+          onLocate={locate}
+        />
+
+        {/* ① 수업 마감 30초 루틴 — 오늘 완료 알림 + 학부모 3줄 요약 */}
+        <CloseRoutineSection rows={rows} activeCount={stats.total} onSummary={setSummaryRow} />
+
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <StatCard label="재원생" value={stats.total} unit="명" tone="slate" />
           <StatCard label="오늘 완료" value={stats.done} unit={`/ ${stats.total}`} tone="emerald" />
           <StatCard label="오늘 미완료" value={Math.max(0, stats.total - stats.done)} unit="명" tone="amber" />
-          <StatCard label="승인 대기" value={stats.pending} unit="건" tone="rose" />
+          <StatCard label="관리 필요" value={stats.risk} unit="명" tone="rose" />
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -201,7 +233,15 @@ export default function AdminBoardPage() {
                   </thead>
                   <tbody>
                     {filtered.map((r) => (
-                      <tr key={r.id} className="border-t border-slate-100 align-middle" data-testid={`board-row-${r.name}`}>
+                      <tr
+                        key={r.id}
+                        data-student-row={r.id}
+                        className={cn(
+                          'border-t border-slate-100 align-middle transition',
+                          highlightId === r.id && 'bg-brand-50/80 ring-2 ring-inset ring-brand-300'
+                        )}
+                        data-testid={`board-row-${r.name}`}
+                      >
                         <td className="px-3 py-2.5">
                           <p className="font-bold text-slate-900">
                             {r.name} <span className="text-[11px] font-semibold text-slate-400">{r.grade}학년</span>
@@ -275,7 +315,15 @@ export default function AdminBoardPage() {
             {/* 폰: 카드 */}
             <div className="mt-3 space-y-2 lg:hidden">
               {filtered.map((r) => (
-                <article key={r.id} className="rounded-3xl border border-white bg-white p-3.5 shadow-soft" data-testid={`board-card-${r.name}`}>
+                <article
+                  key={r.id}
+                  data-student-row={r.id}
+                  className={cn(
+                    'rounded-3xl border bg-white p-3.5 shadow-soft transition',
+                    highlightId === r.id ? 'border-brand-300 ring-2 ring-brand-300' : 'border-white'
+                  )}
+                  data-testid={`board-card-${r.name}`}
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-[15px] font-extrabold text-slate-900">
@@ -326,11 +374,13 @@ export default function AdminBoardPage() {
         )}
 
         <p className="mt-3 px-1 text-[10.5px] leading-relaxed text-slate-400">
-          학생이 ‘오늘 수업 완료’를 누르면 20초 안에 이 보드에 반영됩니다. 기질은 검사 결과와 상관없이 원장님이 언제든 바꿀 수 있고, 바꾸면 학생 화면의 맞춤 문제도 바로 바뀝니다.
+          학생이 ‘오늘 수업 완료’를 누르면 20초 안에 이 보드에 반영되고, 위 ‘수업 마감 30초 루틴’에 3줄 요약 버튼이 생깁니다. 기질은 검사 결과와 상관없이 원장님이 언제든 바꿀 수 있고, 바꾸면 학생 화면의 맞춤 문제도 바로 바뀝니다.
           <br />
           배정이 ‘2회차’인 학생에게는 <b>다음 주로 넘기는 버튼</b>이 붙습니다. 한 번 누르면 배정 주차가 +1 되고 1회차로 시작합니다(되돌리려면 관리 도구 → 수업자료에서 바꿀 수 있어요).
         </p>
       </main>
+
+      <ParentSummaryModal key={summaryRow?.id ?? 'none'} row={summaryRow} onClose={() => setSummaryRow(null)} />
     </div>
   );
 }

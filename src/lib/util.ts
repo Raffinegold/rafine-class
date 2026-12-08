@@ -148,6 +148,63 @@ export function pct(correct: number, total: number): number {
  * 이름 뒤에 붙는 주격 조사 — 받침이 있으면 "서연이가", 없으면 "태호가".
  * 학생 이름을 문장 안에 자연스럽게 넣을 때 씁니다.
  */
+/**
+ * 텍스트를 클립보드에 복사합니다.
+ *  · 보안 컨텍스트(https)에서는 Clipboard API
+ *  · 임베디드 브라우저·구형 기기처럼 Clipboard API 가 막히면 textarea + execCommand 로 폴백
+ *  · 둘 다 막히면 false — 화면의 텍스트 상자를 직접 선택해 복사할 수 있게 UI 가 안내합니다.
+ */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* 폴백으로 */
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/** 오늘(KST) 기준 두 날짜 문자열 사이의 일수 — b 가 과거면 양수 */
+export function daysBetween(today: string, past: string | null | undefined): number | null {
+  if (!past) return null;
+  const t = parseYmd(today).getTime();
+  const p = parseYmd(past).getTime();
+  if (Number.isNaN(t) || Number.isNaN(p)) return null;
+  return Math.round((t - p) / 86_400_000);
+}
+
+/** ISO 타임스탬프 → KST 날짜(YYYY-MM-DD) */
+export function kstDateOf(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+}
+
 export function nameWithSubject(name: string): string {
   const last = (name || '').trim().slice(-1);
   if (!last) return '친구가';

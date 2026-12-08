@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession, useVocaStore } from '../app-context';
 import StudentNav from '../components/StudentNav';
 import StudentHeader from '../components/StudentHeader';
-import { Badge, Bar, Button, Card, SectionTitle } from '../components/ui';
+import { Badge, Bar, Button, Card, Collapse, SectionTitle } from '../components/ui';
 import { buildCodingMission, buildCodingReview, CODING_GAME_LIST, CODING_GAME_META, shuffleChoices, type CodingMissionItem } from '../lib/coding';
 import { useClassStore } from '../lib/classStore';
 import OneTouchBoard from '../components/student/OneTouchBoard';
@@ -135,206 +135,163 @@ export default function CodingHome() {
                   token={store.studentToken}
                   materials={materialPool}
                   fallback={{ track: assignTrack, week: assignWeek, session: assignSession }}
+                  onStart={
+                    todayMission.items.length
+                      ? () => startMission(todayMission.items, 'mission')
+                      : () => navigate('/materials')
+                  }
+                  startLabel={
+                    todayMission.items.length
+                      ? todayMission.reviewCount > 0
+                        ? `오늘의 코딩 미션 ${todayMission.target}문제 (오답 복습 ${todayMission.reviewCount})`
+                        : `오늘의 코딩 미션 ${todayMission.target}문제 시작`
+                      : '이번 주 수업자료 보기'
+                  }
+                  focusStats={{ solved: weekLogs.length, accuracy: pct(weekCorrect, weekLogs.length), wrong: wrongNotes.length }}
+                  onGame={() => navigate('/game')}
                 />
 
-              <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
-                {/* ------------------------------ 오늘의 코딩 미션 ------------------------------ */}
-                <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-brand-900 p-5 text-white shadow-card lg:col-span-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold text-white/70">오늘의 코딩 미션</p>
-                      <p className="mt-1 text-2xl font-extrabold">{todayMission.target}문제</p>
-                      <p className="mt-1 text-[13px] text-white/80">
-                        출력 결과 {todayMission.items.filter((i) => i.problem.kind === 'output').length} · 빈칸 채우기{' '}
-                        {todayMission.items.filter((i) => i.problem.kind === 'blank').length}
-                        {todayMission.reviewCount > 0 ? ` · 오답 복습 ${todayMission.reviewCount}` : ''}
-                      </p>
+                {/* 전체 커리큘럼·이전 자료는 접어 두고, 첫 화면은 '이번 주 한 가지'만 크게 */}
+                <Collapse
+                  testId="coding-week-collapse"
+                  title="전체 24주 진도 · 이번 주 자료"
+                  sub={`${trackMeta.emoji} ${trackMeta.label} · ${doneWeeks.length}/24주 완료 · 이번 주 자료 ${materialCount}개`}
+                  badge={
+                    <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-extrabold text-brand-700">
+                      {donePct}%
+                    </span>
+                  }
+                >
+                  <section data-testid="coding-week-card" className="rounded-2xl bg-slate-50/70 p-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-extrabold text-brand-600">
+                          오늘의 24주 진도 · {trackMeta.emoji} {trackMeta.label}
+                        </p>
+                        <p className="mt-1 text-[15px] font-extrabold leading-snug text-slate-900" data-testid="coding-week-title">
+                          {thisWeek ? `${thisWeek.week}주차 · ${thisWeek.title}` : '24주를 모두 마쳤어요 🎉'}
+                        </p>
+                        <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
+                          {thisWeek ? thisWeek.goal : '다음 24주 목표를 선생님과 함께 정해 보세요.'}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-xl font-extrabold text-slate-900">
+                          {doneWeeks.length}
+                          <span className="ml-0.5 text-[11px] font-bold text-slate-400">/24주</span>
+                        </p>
+                        <p className="text-[11px] font-bold text-brand-600">{donePct}%</p>
+                      </div>
                     </div>
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/10 text-2xl">🖥️</div>
-                  </div>
 
-                  <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                    <Button
-                      data-testid="coding-start-mission"
-                      variant="sun"
-                      size="lg"
-                      className="flex-1"
-                      onClick={() => startMission(todayMission.items, 'mission')}
-                      disabled={!todayMission.items.length}
-                    >
-                      오늘의 코딩 미션 시작
-                    </Button>
+                    <div className="mt-3">
+                      <Bar ratio={doneWeeks.length / 24} tone="mint" />
+                    </div>
+                    <div className="mt-2 flex items-center gap-[3px]" aria-hidden>
+                      {Array.from({ length: 24 }, (_, i) => i + 1).map((w) => {
+                        const isDone = doneWeeks.includes(w);
+                        return (
+                          <span
+                            key={w}
+                            className={cn(
+                              'h-1.5 flex-1 rounded-full',
+                              isDone ? 'bg-emerald-400' : w === nextWeek ? 'bg-brand-400' : 'bg-slate-200'
+                            )}
+                          />
+                        );
+                      })}
+                    </div>
+                    <p className="mt-1.5 text-[10.5px] font-semibold text-slate-400">
+                      {doneWeeks.length}주 완료 · {thisWeek ? `이번 주는 ${thisWeek.week}주차예요` : '다음 목표를 정해요'}
+                    </p>
+
                     <button
-                      onClick={() => navigate('/game')}
-                      data-testid="coding-go-game"
-                      className="rounded-2xl border border-white/30 bg-white/10 px-4 py-3 text-sm font-bold text-white hover:bg-white/20"
+                      onClick={() => navigate('/hints')}
+                      data-testid="coding-week-hint"
+                      className="mt-3 flex w-full items-center gap-2 rounded-2xl bg-amber-50 px-3 py-2.5 text-left transition active:scale-[0.99] hover:bg-amber-100/70"
                     >
-                      🎮 코딩 게임 하기
+                      <span className="text-lg">💡</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[12px] font-extrabold text-amber-700">이번 주 핵심 힌트 바로가기</span>
+                        <span className="mt-0.5 block truncate text-[11px] text-amber-700/80">
+                          {nameWithSubject(student.name)} 지금 배우는 {thisWeek ? `${thisWeek.week}주차` : '다음'} 힌트 카드
+                        </span>
+                      </span>
+                      <span className="text-amber-500">›</span>
+                    </button>
+
+                    <button
+                      onClick={() => navigate('/materials')}
+                      data-testid="coding-materials-link"
+                      className="mt-2 flex w-full items-center gap-2 rounded-2xl bg-brand-50 px-3 py-2.5 text-left transition active:scale-[0.99] hover:bg-brand-100/70"
+                    >
+                      <span className="text-lg">📂</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[12px] font-extrabold text-brand-700">
+                          이번 주 수업자료 · {materialCount}개
+                        </span>
+                        <span className="mt-0.5 block truncate text-[11px] text-brand-700/80">
+                          {assignLabel} — 1회차 이론+만들기 / 2회차 업그레이드
+                        </span>
+                      </span>
+                      <span className="text-brand-500">›</span>
+                    </button>
+                  </section>
+
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => navigate('/hints')}
+                      data-testid="coding-hints-tile"
+                      className="rounded-2xl bg-gradient-to-br from-amber-50 via-white to-white p-3 text-left ring-1 ring-amber-100 transition active:scale-[0.99] hover:shadow-soft"
+                    >
+                      <span className="grid h-9 w-9 place-items-center rounded-2xl bg-amber-100 text-lg">💡</span>
+                      <span className="mt-1.5 block text-[13px] font-extrabold text-slate-900">복습 힌트</span>
+                      <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-500">집에서 막힐 때 보는 카드</span>
+                    </button>
+                    <button
+                      onClick={() => navigate('/works')}
+                      data-testid="coding-works-tile"
+                      className="rounded-2xl bg-gradient-to-br from-brand-50 via-white to-white p-3 text-left ring-1 ring-brand-100 transition active:scale-[0.99] hover:shadow-soft"
+                    >
+                      {works[0] ? (
+                        <img src={works[0].photo} alt="" className="h-9 w-9 rounded-2xl object-cover ring-1 ring-white" />
+                      ) : (
+                        <span className="grid h-9 w-9 place-items-center rounded-2xl bg-brand-100 text-lg">🎨</span>
+                      )}
+                      <span className="mt-1.5 block text-[13px] font-extrabold text-slate-900">내 작품 {workCount}개</span>
+                      <span className="mt-0.5 block truncate text-[11px] leading-relaxed text-slate-500">
+                        {cls.worksFor(student.id)[0]?.title ?? '만든 것을 사진으로 남겨요'}
+                      </span>
                     </button>
                   </div>
+                </Collapse>
 
-                  <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 p-3 text-center">
-                    <div>
-                      <p className="text-[10px] font-semibold text-white/60">이번 주 푼 문제</p>
-                      <p className="text-lg font-extrabold">{weekLogs.length}</p>
-                    </div>
-                    <div className="border-x border-white/15">
-                      <p className="text-[10px] font-semibold text-white/60">정답률</p>
-                      <p className="text-lg font-extrabold">{pct(weekCorrect, weekLogs.length)}%</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-semibold text-white/60">오답 대기</p>
-                      <p className="text-lg font-extrabold" data-testid="coding-wrong-count">
-                        {wrongNotes.length}
-                      </p>
-                    </div>
-                  </div>
-                </section>
-
-                {/* ------------------------------ 오늘의 24주 진도 ------------------------------ */}
-                <div className="space-y-3">
-                <section
-                  data-testid="coding-week-card"
-                  className="rounded-3xl border border-white bg-white p-4 shadow-soft"
+                <Collapse
+                  testId="coding-more-collapse"
+                  title="코딩 5종 게임 · 나의 코딩 길"
+                  sub={`오늘 적립 ${store.todayCashEarned(student.id)} / ${store.cashDailyLimit()}원 · 레벨은 원장님이 바꿔 줄 수 있어요`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-extrabold text-brand-600">
-                        오늘의 24주 진도 · {trackMeta.emoji} {trackMeta.label}
-                      </p>
-                      <p className="mt-1 text-[15px] font-extrabold leading-snug text-slate-900" data-testid="coding-week-title">
-                        {thisWeek ? `${thisWeek.week}주차 · ${thisWeek.title}` : '24주를 모두 마쳤어요 🎉'}
-                      </p>
-                      <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
-                        {thisWeek ? thisWeek.goal : '다음 24주 목표를 선생님과 함께 정해 보세요.'}
-                      </p>
+                  <div className="rounded-2xl bg-slate-50/70 p-3" data-testid="coding-games-card">
+                    <p className="text-[12.5px] font-extrabold text-slate-800">코딩 5종 게임</p>
+                    <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                      {CODING_GAME_LIST.map((key) => (
+                        <button
+                          key={key}
+                          onClick={() => navigate(`/game?g=${key}`)}
+                          data-testid={`coding-game-tile-${key}`}
+                          className="flex items-center gap-2 rounded-xl bg-white px-2.5 py-2 text-left ring-1 ring-slate-100 transition active:scale-[0.98] hover:bg-brand-50/50"
+                        >
+                          <span className="text-base">{CODING_GAME_META[key].icon}</span>
+                          <span className="min-w-0 flex-1 truncate text-[11.5px] font-bold text-slate-700">
+                            {CODING_GAME_META[key].label}
+                          </span>
+                          <span className="text-[10px] font-bold text-brand-600">▶</span>
+                        </button>
+                      ))}
                     </div>
-                    <div className="shrink-0 text-right">
-                      <p className="text-xl font-extrabold text-slate-900">
-                        {doneWeeks.length}
-                        <span className="ml-0.5 text-[11px] font-bold text-slate-400">/24주</span>
-                      </p>
-                      <p className="text-[11px] font-bold text-brand-600">{donePct}%</p>
-                    </div>
                   </div>
 
-                  <div className="mt-3">
-                    <Bar ratio={doneWeeks.length / 24} tone="mint" />
-                  </div>
-                  <div className="mt-2 flex items-center gap-[3px]" aria-hidden>
-                    {Array.from({ length: 24 }, (_, i) => i + 1).map((w) => {
-                      const isDone = doneWeeks.includes(w);
-                      return (
-                        <span
-                          key={w}
-                          className={cn(
-                            'h-1.5 flex-1 rounded-full',
-                            isDone ? 'bg-emerald-400' : w === nextWeek ? 'bg-brand-400' : 'bg-slate-100'
-                          )}
-                        />
-                      );
-                    })}
-                  </div>
-                  <p className="mt-1.5 text-[10.5px] font-semibold text-slate-400">
-                    {doneWeeks.length}주 완료 · {thisWeek ? `이번 주는 ${thisWeek.week}주차예요` : '다음 목표를 정해요'}
-                  </p>
-
-                  <button
-                    onClick={() => navigate('/hints')}
-                    data-testid="coding-week-hint"
-                    className="mt-3 flex w-full items-center gap-2 rounded-2xl bg-amber-50 px-3 py-2.5 text-left transition active:scale-[0.99] hover:bg-amber-100/70"
-                  >
-                    <span className="text-lg">💡</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[12px] font-extrabold text-amber-700">이번 주 핵심 힌트 바로가기</span>
-                      <span className="mt-0.5 block truncate text-[11px] text-amber-700/80">
-                        {nameWithSubject(student.name)} 지금 배우는 {thisWeek ? `${thisWeek.week}주차` : '다음'} 힌트 카드
-                      </span>
-                    </span>
-                    <span className="text-amber-500">›</span>
-                  </button>
-
-                  <button
-                    onClick={() => navigate('/materials')}
-                    data-testid="coding-materials-link"
-                    className="mt-2 flex w-full items-center gap-2 rounded-2xl bg-brand-50 px-3 py-2.5 text-left transition active:scale-[0.99] hover:bg-brand-100/70"
-                  >
-                    <span className="text-lg">📂</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[12px] font-extrabold text-brand-700">
-                        이번 주 수업자료 · {materialCount}개
-                      </span>
-                      <span className="mt-0.5 block truncate text-[11px] text-brand-700/80">
-                        {assignLabel} — 1회차 이론+만들기 / 2회차 업그레이드
-                      </span>
-                    </span>
-                    <span className="text-brand-500">›</span>
-                  </button>
-                </section>
-
-                {/* --------------------------- 복습 힌트 · 내 작품 바로가기 --------------------------- */}
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    onClick={() => navigate('/hints')}
-                    data-testid="coding-hints-tile"
-                    className="rounded-3xl border border-white bg-gradient-to-br from-amber-50 via-white to-white p-4 text-left shadow-soft transition active:scale-[0.99] hover:shadow-card"
-                  >
-                    <span className="grid h-10 w-10 place-items-center rounded-2xl bg-amber-100 text-xl">💡</span>
-                    <span className="mt-2 block text-[14px] font-extrabold text-slate-900">복습 힌트</span>
-                    <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-500">집에서 막힐 때 보는 카드</span>
-                  </button>
-                  <button
-                    onClick={() => navigate('/works')}
-                    data-testid="coding-works-tile"
-                    className="rounded-3xl border border-white bg-gradient-to-br from-brand-50 via-white to-white p-4 text-left shadow-soft transition active:scale-[0.99] hover:shadow-card"
-                  >
-                    {works[0] ? (
-                      <img
-                        src={works[0].photo}
-                        alt=""
-                        className="h-10 w-10 rounded-2xl object-cover ring-1 ring-white"
-                      />
-                    ) : (
-                      <span className="grid h-10 w-10 place-items-center rounded-2xl bg-brand-100 text-xl">🎨</span>
-                    )}
-                    <span className="mt-2 block text-[14px] font-extrabold text-slate-900">내 작품 {workCount}개</span>
-                    <span className="mt-0.5 block truncate text-[11px] leading-relaxed text-slate-500">
-                      {cls.worksFor(student.id)[0]?.title ?? '만든 것을 사진으로 남겨요'}
-                    </span>
-                  </button>
-                </div>
-                </div>
-
-                <div className="space-y-3">
-                {/* ------------------------------ 코딩 5종 게임 ------------------------------ */}
-                <Card data-testid="coding-games-card">
-                  <SectionTitle sub="배운 걸 게임으로 한 판 · 캐시도 쌓여요">코딩 5종 게임</SectionTitle>
-                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {CODING_GAME_LIST.map((key) => (
-                      <button
-                        key={key}
-                        onClick={() => navigate(`/game?g=${key}`)}
-                        data-testid={`coding-game-tile-${key}`}
-                        className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2.5 text-left transition active:scale-[0.98] hover:bg-slate-100"
-                      >
-                        <span className="text-lg">{CODING_GAME_META[key].icon}</span>
-                        <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-slate-700">
-                          {CODING_GAME_META[key].label}
-                        </span>
-                        <span className="text-[11px] font-bold text-brand-600">▶</span>
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-                    오늘 적립 {store.todayCashEarned(student.id)} / {store.cashDailyLimit()}원
-                    {student.enabled_subjects.includes('english') ? ' · 남은 금액은 영어 학습과 나눠 써요.' : ' · 상점에서 기프티콘으로 바꿀 수 있어요.'}
-                  </p>
-                </Card>
-
-                {/* ------------------------------ 나의 코딩 길 ------------------------------ */}
-                <Card>
-                  <SectionTitle sub="원장님이 배정한 코딩 레벨이에요">나의 코딩 길</SectionTitle>
-                  <ul className="mt-3 space-y-1.5">
+                  <ul className="mt-2 space-y-1">
                     {CODING_LEVELS.map((lv) => {
                       const active = lv === level;
                       return (
@@ -342,7 +299,7 @@ export default function CodingHome() {
                           key={lv}
                           data-testid={`coding-level-${lv}`}
                           className={cn(
-                            'flex items-center gap-2 rounded-xl px-3 py-2 text-xs',
+                            'flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[11px]',
                             active ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-500'
                           )}
                         >
@@ -350,17 +307,15 @@ export default function CodingHome() {
                           <span className={cn('flex-1 truncate', active ? 'text-white/85' : 'text-slate-500')}>
                             {CODING_LEVEL_META[lv].desc}
                           </span>
-                          {active ? <span className="text-[10px] font-bold text-sunny">지금</span> : null}
+                          {active ? <span className="text-[9.5px] font-bold text-sunny">지금</span> : null}
                         </li>
                       );
                     })}
                   </ul>
-                  <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
-                    레벨은 원장님이 관리자 화면에서 바꿔 줄 수 있어요. 문제를 다 풀면 다음 레벨로 올라가요.
+                  <p className="mt-2 text-[10.5px] leading-relaxed text-slate-400">
+                    {student.enabled_subjects.includes('english') ? '남은 캐시는 영어 학습과 나눠 써요. ' : ''}상점에서 기프티콘으로 바꿀 수 있어요.
                   </p>
-                </Card>
-                </div>
-              </div>
+                </Collapse>
               </div>
             ) : (
               <section className="space-y-4">

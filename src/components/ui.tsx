@@ -143,6 +143,51 @@ export function Bar({ ratio, tone = 'brand' }: { ratio: number; tone?: 'brand' |
   );
 }
 
+/* -------------------------------- 접기 섹션 -------------------------------- */
+
+export function Collapse({
+  title,
+  sub,
+  badge,
+  defaultOpen = false,
+  testId,
+  children,
+}: {
+  title: ReactNode;
+  sub?: ReactNode;
+  badge?: ReactNode;
+  defaultOpen?: boolean;
+  testId?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section
+      data-testid={testId}
+      className="overflow-hidden rounded-3xl border border-white bg-white shadow-soft"
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-2.5 px-4 py-3 text-left transition hover:bg-slate-50/60"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
+            <span className="text-[13.5px] font-extrabold text-slate-800">{title}</span>
+            {badge ? <span className="shrink-0">{badge}</span> : null}
+          </span>
+          {sub ? <span className="mt-0.5 block truncate text-[11px] font-semibold text-slate-400">{sub}</span> : null}
+        </span>
+        <span className={cn('shrink-0 text-slate-400 transition', open && 'rotate-180')} aria-hidden>
+          ▾
+        </span>
+      </button>
+      {open ? <div className="border-t border-slate-100 p-3">{children}</div> : null}
+    </section>
+  );
+}
+
 /* --------------------------------- 모달 ---------------------------------- */
 
 export function Modal({

@@ -227,8 +227,9 @@ class VocaStore {
         this.adminAuth = session.data.session?.user ? 'signed-in' : 'signed-out';
         // 로그인 전(anon)에는 students 등 개인정보 테이블을 읽을 수 없습니다.
         // 그 실패로 앱 전체를 데모 모드로 떨어뜨리지 않고, 로그인 후에 다시 읽습니다.
+        // 로그인 세션이 없을 때 아예 요청하지 않아, 로그인 화면의 401 네트워크 오류 로그도 남기지 않습니다.
         try {
-          await this.loadCloud();
+          if (this.adminAuth === 'signed-in') await this.loadCloud();
         } catch (err) {
           this.lastCloudError = err instanceof Error ? err.message : String(err);
           console.warn('[voca] 로그인 전 클라우드 읽기 보류 — 로그인 후 다시 불러옵니다', err);
