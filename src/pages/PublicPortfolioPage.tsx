@@ -148,7 +148,7 @@ export default function PublicPortfolioPage({ token }: { token?: string }) {
             {awards.length ? (
               <section className="mt-6">
                 <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-100 text-[12px] text-amber-700">2</span>
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-100 text-[12px] text-amber-700">{works.length ? 2 : 1}</span>
                   수상 · 자격
                 </h2>
                 <div className="mt-3 space-y-2">
