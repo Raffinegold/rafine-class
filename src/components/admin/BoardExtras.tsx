@@ -82,7 +82,7 @@ export function RiskSignalCard({
           모든 학생이 정상 진도 중입니다 🎉
         </p>
       ) : (
-        <ul className="mt-3 space-y-1.5">
+        <ul className="mt-3 grid gap-1.5 lg:grid-cols-2">
           {risky.map((r) => {
             const open = openId === r.id;
             const high = r.risk.some((x) => x.level === 'high');
