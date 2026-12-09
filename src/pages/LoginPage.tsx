@@ -15,7 +15,7 @@ const AVATAR_TONES = [
   'from-accent-400 to-orange-500',
 ];
 
-export default function LoginPage() {
+export default function LoginPage({ notice }: { notice?: string | null }) {
   const store = useVocaStore();
   const { loginStudent, loginAdmin } = useSession();
   const students = store.listStudents();
@@ -125,6 +125,12 @@ export default function LoginPage() {
 
         <div className="mt-8 lg:mt-0">
           <div className="rounded-3xl border border-white bg-white/95 p-4 text-slate-900 shadow-card backdrop-blur sm:p-5">
+          {notice ? (
+            <div className="mb-3 flex items-start gap-2 rounded-2xl bg-amber-50 p-3 text-[12px] font-semibold leading-relaxed text-amber-800 ring-1 ring-amber-100" data-testid="login-notice">
+              <span aria-hidden className="mt-0.5">🔄</span>
+              <span>{notice}</span>
+            </div>
+          ) : null}
           <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
             {(
               [

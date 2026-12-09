@@ -560,6 +560,34 @@ class VocaStore {
     return this.getStudent(student.id) ?? student;
   }
 
+  /**
+   * 기기에 남은 학생 토큰이 아직 살아 있는지 확인하고, 살아 있으면 학생 데이터를 다시 채웁니다.
+   *  - 'ok'     : 토큰이 살아 있어 학생 정보를 다시 읽었습니다
+   *  - 'invalid': 토큰이 만료됐거나 지워졌습니다 (다시 로그인해야 함)
+   *  - 'error'  : 서버·네트워크 문제라 판단할 수 없습니다 (잠시 뒤 재시도)
+   */
+  async reloadStudentBundle(): Promise<'ok' | 'invalid' | 'error'> {
+    if (this.mode !== 'supabase' || !this.client) {
+      // 데모(로컬) 모드는 서버 토큰이 없으므로 기기 저장소에 그 학생이 없으면 끝난 세션입니다
+      return 'invalid';
+    }
+    if (!this.studentToken) return 'invalid';
+    try {
+      const { data, error } = await this.client.rpc('student_bundle', { p_token: this.studentToken });
+      if (error) {
+        const msg = `${error.message ?? ''} ${error.details ?? ''} ${error.code ?? ''}`;
+        if (/TOKEN|EXPIRED|INVALID|JWT|NOT_FOUND|PGRST/i.test(msg)) return 'invalid';
+        return 'error';
+      }
+      if (!(data as any)?.student) return 'invalid';
+      await this.loadStudentBundle();
+      return 'ok';
+    } catch (err) {
+      console.warn('[voca] 학생 토큰 확인 실패', err);
+      return 'error';
+    }
+  }
+
   /** 학생 세션 토큰으로 자기 데이터만 받아옵니다 (student_bundle RPC) */
   private async loadStudentBundle() {
     if (!this.client || !this.studentToken) return;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { SessionProvider, useSession, useVocaStore } from './app-context';
 import { SubjectProvider } from './subject-context';
@@ -56,10 +56,51 @@ function AdminRoute({ children }: { children: JSX.Element }) {
 }
 
 function HomeSwitch() {
-  const { session } = useSession();
-  if (session?.role === 'student') return <StudentHome />;
+  const { session, student, clearSession } = useSession();
+  const [notice, setNotice] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const tried = useRef(false);
+
+  const staleStudent = session?.role === 'student' && !student;
+
+  /*
+   * 기기에 옛 학생 세션(localStorage)만 남아 그 학생 정보를 찾지 못하는 상태 (2026-12-10)
+   *  · 예전에는 학생 홈이 null 을 돌려줘 '빈 화면'만 보이고 로그인 화면으로 돌아가지 못했습니다.
+   *  · 서버 학생 토큰이 아직 살아 있으면 그대로 복구하고, 만료됐으면 세션을 정리해 로그인 화면으로 돌려보냅니다.
+   */
+  useEffect(() => {
+    if (!staleStudent) {
+      tried.current = false;
+      setChecking(false);
+      return;
+    }
+    if (tried.current) return;
+    tried.current = true;
+    setChecking(true);
+    let alive = true;
+    void store.reloadStudentBundle().then((result) => {
+      if (!alive) return;
+      setChecking(false);
+      if (result === 'ok') return; // 학생 정보가 채워지면 화면이 자동으로 바뀝니다
+      clearSession();
+      setNotice(
+        result === 'invalid'
+          ? '이전에 쓰던 학생 로그인이 끝나서 로그인 화면으로 돌아왔어요. 이름과 PIN을 다시 입력해 주세요.'
+          : '이전 학생 정보를 불러오지 못했어요. 잠시 뒤 다시 로그인해 주세요.'
+      );
+    });
+    return () => {
+      alive = false;
+    };
+  }, [staleStudent, clearSession]);
+
+  if (session?.role === 'student') {
+    if (student) return <StudentHome />;
+    // 복구를 시도하는 짧은 순간 — 빈 화면 대신 안내를 보여 줍니다
+    return checking ? <Splash /> : <LoginPage notice={notice} />;
+  }
   if (session?.role === 'admin') return <Navigate to="/admin" replace />;
-  return <LoginPage />;
+  return <LoginPage notice={notice} />;
 }
 
 /** 학부모 공유용 포트폴리오 — 로그인 없이 토큰으로만 엽니다 */
@@ -75,11 +116,23 @@ export default function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let alive = true;
-    store.ready.then(() => {
+    // 서버 응답이 늦어도 로딩 화면에 갇히지 않도록 8초 뒤에는 화면을 엽니다
+    const timer = window.setTimeout(() => {
       if (alive) setReady(true);
-    });
+    }, 8000);
+    store.ready
+      .then(() => {
+        if (alive) setReady(true);
+      })
+      .catch((err) => {
+        // 초기화가 실패해도 화면은 열어 줍니다 (로그인 화면에서 다시 시도 가능)
+        console.warn('[voca] 초기화 실패', err);
+        if (alive) setReady(true);
+      })
+      .finally(() => window.clearTimeout(timer));
     return () => {
       alive = false;
+      window.clearTimeout(timer);
     };
   }, []);
 

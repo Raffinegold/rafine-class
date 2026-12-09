@@ -16,6 +16,8 @@ interface SessionCtx {
   loginStudent: (studentId: string) => void;
   loginAdmin: () => void;
   logout: () => void;
+  /** 서버 로그인은 건드리지 않고 기기에 남은 앱 세션만 지웁니다 (옛 세션 정리용) */
+  clearSession: () => void;
 }
 
 const Ctx = createContext<SessionCtx>({
@@ -24,6 +26,7 @@ const Ctx = createContext<SessionCtx>({
   loginStudent: () => {},
   loginAdmin: () => {},
   logout: () => {},
+  clearSession: () => {},
 });
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -57,6 +60,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const loginAdmin = useCallback(() => persist({ role: 'admin' }), [persist]);
+
+  /** 옛 세션 정리 — 기기의 학생 토큰과 앱 세션만 지웁니다 (원장 서버 로그인은 그대로) */
+  const clearSession = useCallback(() => {
+    store.clearStudentToken();
+    persist(null);
+  }, [persist]);
+
   const logout = useCallback(() => {
     // 학생 토큰도 함께 지웁니다 — 다음 학생 화면에 이전 학생 자료가 이어지지 않게
     store.clearStudentToken();
@@ -71,8 +81,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [session, version]);
 
   const value = useMemo(
-    () => ({ session, student, loginStudent, loginAdmin, logout }),
-    [session, student, loginStudent, loginAdmin, logout]
+    () => ({ session, student, loginStudent, loginAdmin, logout, clearSession }),
+    [session, student, loginStudent, loginAdmin, logout, clearSession]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

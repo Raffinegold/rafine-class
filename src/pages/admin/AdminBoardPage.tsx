@@ -145,6 +145,11 @@ export default function AdminBoardPage() {
           advancingId={advancingId}
           onSummary={setSummaryRow}
           onLocate={locate}
+          emptyNote={
+            error && rows.length === 0
+              ? '학생 목록을 읽지 못해 관리 신호를 계산하지 못했어요. 위의 안내를 먼저 확인해 주세요.'
+              : undefined
+          }
         />
 
         {/* ① 수업 마감 30초 루틴 — 오늘 완료 알림 + 학부모 3줄 요약 */}

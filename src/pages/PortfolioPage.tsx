@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSession } from '../app-context';
 import { useClassStore, type Work } from '../lib/classStore';
@@ -49,7 +49,11 @@ export default function PortfolioPage() {
 
   useEffect(() => {
     let alive = true;
-    if (!student || !store) return () => undefined;
+    if (!student || !store) {
+      // 학생 토큰이 없으면(데모 모드 등) 서버에서 불러올 것이 없으니 로딩을 끝냅니다
+      setLoading(false);
+      return () => undefined;
+    }
     (async () => {
       // 다른 기기에서 등록한 작품도 불러온 뒤 포트폴리오를 엽니다
       await cls.pullStudentCloud(store, student.id);
@@ -576,5 +580,7 @@ function workToItem(w: Work): PortfolioItem {
 
 /* 로그인 토큰 — student_sessions 토큰을 store 에서 꺼내 옵니다 */
 function useStoreToken(): string | null {
+  // 토큰이 나중에 채워져도 화면이 다시 그려지도록 스토어를 구독합니다
+  useSyncExternalStore(vocaStore.subscribe, vocaStore.getVersion, vocaStore.getVersion);
   return vocaStore.studentToken;
 }

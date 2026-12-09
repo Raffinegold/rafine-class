@@ -15,12 +15,15 @@ export function RiskSignalCard({
   advancingId,
   onSummary,
   onLocate,
+  emptyNote,
 }: {
   rows: AdminBoardRow[];
   onAdvance: (row: AdminBoardRow) => void;
   advancingId: string | null;
   onSummary: (row: AdminBoardRow) => void;
   onLocate: (row: AdminBoardRow) => void;
+  /** 목록을 못 읽어 신호를 계산하지 못했을 때 보여 줄 안내 */
+  emptyNote?: string;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const risky = useMemo(
@@ -75,12 +78,18 @@ export function RiskSignalCard({
       </div>
 
       {risky.length === 0 ? (
-        <p
-          className="mt-3 rounded-2xl bg-white px-3 py-3 text-center text-[13px] font-bold text-emerald-700"
-          data-testid="risk-empty"
-        >
-          모든 학생이 정상 진도 중입니다 🎉
-        </p>
+        emptyNote ? (
+          <p className="mt-3 rounded-2xl bg-white px-3 py-3 text-center text-[13px] font-bold text-slate-500" data-testid="risk-empty">
+            {emptyNote}
+          </p>
+        ) : (
+          <p
+            className="mt-3 rounded-2xl bg-white px-3 py-3 text-center text-[13px] font-bold text-emerald-700"
+            data-testid="risk-empty"
+          >
+            모든 학생이 정상 진도 중입니다 🎉
+          </p>
+        )
       ) : (
         <ul className="mt-3 grid gap-1.5 lg:grid-cols-2">
           {risky.map((r) => {

@@ -157,8 +157,8 @@ export default function MaterialsPage() {
             {plan ? <p className="mt-2 text-[12px] leading-relaxed text-white/80">{plan.title} — {session === 1 ? plan.goal : plan.plan2}</p> : null}
           </div>
 
-          {/* 지난 주차 다시 보기 */}
-          <div className="flex gap-1 overflow-x-auto px-3 py-2.5 md:flex-wrap md:place-content-center md:content-center md:gap-1.5 md:px-4 md:overflow-visible">
+          {/* 지난 주차 다시 보기 — 폰에서도 잘리지 않게 줄바꿈 */}
+          <div className="flex flex-wrap content-center gap-1 px-3 py-2.5 md:place-content-center md:gap-1.5 md:px-4">
             {Array.from({ length: Math.max(activeWeek, 4) }, (_, i) => i + 1).map((w) => (
               <button
                 key={w}
