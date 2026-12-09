@@ -16,7 +16,7 @@ export default function ParentReportCard({
 }) {
   const max = Math.max(1, ...stats.trend.map((t) => t.words));
   return (
-    <div className="overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-slate-100">
+    <div className="print-keep overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-slate-100">
       <div className="bg-gradient-to-br from-brand-600 to-brand-800 px-5 pb-6 pt-5 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

@@ -37,6 +37,22 @@ export default function ParentReportPage() {
     <div className="min-h-screen pb-safe">
       <div className="mx-auto w-full max-w-md px-4 py-6 md:max-w-3xl md:px-6">
         <ParentReportCard student={student} stats={stats} />
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 no-print">
+          <button
+            onClick={() => window.print()}
+            className="rounded-full bg-white px-4 py-2 text-[12px] font-bold text-slate-600 shadow-sm ring-1 ring-slate-200 active:scale-[0.98]"
+          >
+            🖨️ 인쇄 / PDF 저장
+          </button>
+          <a
+            href="https://pf.kakao.com/_NPJhG"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full bg-[#FEE500] px-4 py-2 text-[12px] font-extrabold text-[#3C1E1E] shadow-sm active:scale-[0.98]"
+          >
+            💬 카톡으로 문의
+          </a>
+        </div>
         <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-400">
           문의는 학원으로 연락 주세요. 이 페이지는 로그인 없이 열람되는 읽기 전용 링크예요.
           <br />

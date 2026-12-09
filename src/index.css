@@ -269,15 +269,24 @@ input[type='number']::-webkit-inner-spin-button {
   html,
   body {
     background: #fff !important;
+    /* 파란 헤더·배지가 흰 종이에 묻혀 글자가 사라지지 않게 배경색을 그대로 인쇄합니다 */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  body * {
+  /*
+   * 월말 리포트 화면(#report-print)이 있는 페이지에서만 나머지 화면을 숨깁니다.
+   * (2026-12-10) 예전에는 모든 화면에 이 규칙이 걸려, 학부모 포트폴리오·주간 리포트를
+   * 인쇄하면 #report-print 가 없어 **빈 종이**가 나왔습니다.
+   * :has() 를 지원하지 않는 브라우저에서는 화면 그대로 인쇄됩니다(내용은 그대로 보입니다).
+   */
+  body:has(#report-print) * {
     visibility: hidden;
   }
-  #report-print,
-  #report-print * {
+  body:has(#report-print) #report-print,
+  body:has(#report-print) #report-print * {
     visibility: visible;
   }
-  #report-print {
+  body:has(#report-print) #report-print {
     position: absolute;
     left: 0;
     top: 0;
@@ -296,4 +305,6 @@ input[type='number']::-webkit-inner-spin-button {
   #report-print section { break-inside: avoid; page-break-inside: avoid; }
   #report-print h3 { break-after: avoid; page-break-after: avoid; }
   #report-print li { break-inside: avoid; }
+  /* 학부모 주간 리포트·포트폴리오: 카드가 페이지 경계에서 끊기지 않게 */
+  .print-keep { break-inside: avoid; page-break-inside: avoid; }
 }

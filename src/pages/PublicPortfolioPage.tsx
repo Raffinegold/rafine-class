@@ -116,7 +116,7 @@ export default function PublicPortfolioPage({ token }: { token?: string }) {
                 </h2>
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {works.map((w, i) => (
-                    <article key={`w-${i}`} className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
+                    <article key={`w-${i}`} className="print-keep overflow-hidden rounded-2xl border border-slate-100 bg-white">
                       {w.image_url ? (
                         <img src={w.image_url} alt={`${w.title} 작품 사진`} className="h-44 w-full bg-slate-100 object-cover sm:h-52" loading="lazy" />
                       ) : (
@@ -153,7 +153,7 @@ export default function PublicPortfolioPage({ token }: { token?: string }) {
                 </h2>
                 <div className="mt-3 space-y-2">
                   {awards.map((a, i) => (
-                    <article key={`a-${i}`} className="flex items-center gap-3 rounded-2xl border border-amber-100 bg-amber-50/40 p-3">
+                    <article key={`a-${i}`} className="print-keep flex items-center gap-3 rounded-2xl border border-amber-100 bg-amber-50/40 p-3">
                       {a.image_url ? (
                         <img src={a.image_url} alt={`${a.title} 상장`} className="h-16 w-16 shrink-0 rounded-xl object-cover" loading="lazy" />
                       ) : (
