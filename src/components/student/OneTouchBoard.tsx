@@ -34,11 +34,17 @@ export default function OneTouchBoard({
   startLabel,
   focusStats,
   onGame,
+  progressWeeks,
 }: {
   student: Student;
   token: string | null;
   materials: Material[];
   fallback: { track: string; week: number; session: 1 | 2 };
+  /**
+   * 학원 공식 24주 진도 — 원장님이 체크한 `class_progress` 주차 목록.
+   * (오늘 수업 완료 체크 `lesson_completions`와 섞지 않고 이 숫자 하나만 대표로 씁니다)
+   */
+  progressWeeks?: number[];
   /** 포커스 카드의 주 시작 버튼 — 코딩 미션 시작 등 */
   onStart?: () => void;
   startLabel?: string;
@@ -116,7 +122,8 @@ export default function OneTouchBoard({
   const doneAt = bundle?.completion.done_at
     ? new Date(bundle.completion.done_at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
     : null;
-  const progress = bundle?.progress ?? [];
+  // 24주 대표 진도 = 원장님 체크 기준(class_progress). 서버 RPC 값이 오기 전에는 넘겨받은 목록을 씁니다.
+  const doneWeeks = progressWeeks ?? bundle?.progress ?? [];
 
   const steps = { theory: read.theory, mission: read.mission, done };
   const stepsDone = Object.values(steps).filter(Boolean).length;
@@ -273,7 +280,7 @@ export default function OneTouchBoard({
 
           {/* 이번 주 요약 + 24주·자료는 아래 접기 */}
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-semibold text-white/70">
-            <span>24주 진도 {progress.length}/24주</span>
+            <span>수업 진도 {doneWeeks.length}/24주</span>
             {focusStats ? (
               <>
                 <span className="text-white/30">·</span>
@@ -490,8 +497,8 @@ export default function OneTouchBoard({
 
                   <div className="mt-auto pt-3">
                     <div className="flex items-center justify-between text-[10.5px] font-bold">
-                      <span className={done ? 'text-emerald-700' : 'text-white/60'}>24주 진도</span>
-                      <span className={done ? 'text-emerald-800' : 'text-white/80'}>{progress.length}/24주</span>
+                      <span className={done ? 'text-emerald-700' : 'text-white/60'}>수업 진도 · 선생님 체크</span>
+                      <span className={done ? 'text-emerald-800' : 'text-white/80'}>{doneWeeks.length}/24주</span>
                     </div>
                     <div className="mt-1 flex items-center gap-[2px]" aria-hidden>
                       {Array.from({ length: 24 }, (_, i) => i + 1).map((w) => (
@@ -499,7 +506,7 @@ export default function OneTouchBoard({
                           key={w}
                           className={cn(
                             'h-1.5 flex-1 rounded-full',
-                            progress.includes(w) ? 'bg-emerald-400' : done ? 'bg-emerald-100' : 'bg-white/20'
+                            doneWeeks.includes(w) ? 'bg-emerald-400' : done ? 'bg-emerald-100' : 'bg-white/20'
                           )}
                         />
                       ))}

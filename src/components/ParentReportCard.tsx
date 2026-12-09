@@ -1,18 +1,28 @@
-import type { Student } from '../types';
+import type { Level } from '../types';
 import { LEVEL_META } from '../types';
 import type { WeekStats } from '../lib/stats';
 import { LevelPill } from './ui';
 import Logo from './Logo';
 import { cn } from '../lib/util';
 
+/** 리포트에 필요한 최소 학생 정보 — 로컬 학생(Student)도 이 모양을 그대로 만족합니다 */
+export interface ParentReportStudent {
+  name: string;
+  level: Level;
+  tosel_level: string | null;
+}
+
 export default function ParentReportCard({
   student,
   stats,
   footerNote,
+  labels,
 }: {
-  student: Student;
+  student: ParentReportStudent;
   stats: WeekStats;
   footerNote?: string;
+  /** 서버 조회본은 '완료' 대신 '학습'처럼 더 정확한 말을 쓸 수 있습니다 */
+  labels?: { streak?: string; days?: string };
 }) {
   const max = Math.max(1, ...stats.trend.map((t) => t.words));
   return (
@@ -47,7 +57,7 @@ export default function ParentReportCard({
         {[
           { label: '이번 주 완료', value: `${stats.wordsDone}`, unit: '단어' },
           { label: '정답률', value: `${stats.accuracy}`, unit: '%' },
-          { label: '연속 완료', value: `${stats.streakDays}`, unit: '일' },
+          { label: labels?.streak ?? '연속 완료', value: `${stats.streakDays}`, unit: '일' },
         ].map((s, i) => (
           <div key={i} className="bg-white px-2 py-4 text-center">
             <p className="text-[10px] font-semibold text-slate-400">{s.label}</p>
@@ -61,7 +71,7 @@ export default function ParentReportCard({
 
       <div className="space-y-4 p-5">
         <div>
-          <p className="text-xs font-bold text-slate-700">요일별 완료</p>
+          <p className="text-xs font-bold text-slate-700">{labels?.days ?? '요일별 완료'}</p>
           <div className="mt-2 flex justify-between gap-1.5">
             {['월', '화', '수', '목', '금', '토', '일'].map((d, i) => (
               <div key={d} className="flex flex-1 flex-col items-center gap-1">

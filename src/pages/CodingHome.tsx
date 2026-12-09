@@ -149,13 +149,14 @@ export default function CodingHome() {
                   }
                   focusStats={{ solved: weekLogs.length, accuracy: pct(weekCorrect, weekLogs.length), wrong: wrongNotes.length }}
                   onGame={() => navigate('/game')}
+                  progressWeeks={doneWeeks}
                 />
 
                 {/* 전체 커리큘럼·이전 자료는 접어 두고, 첫 화면은 '이번 주 한 가지'만 크게 */}
                 <Collapse
                   testId="coding-week-collapse"
                   title="전체 24주 진도 · 이번 주 자료"
-                  sub={`${trackMeta.emoji} ${trackMeta.label} · ${doneWeeks.length}/24주 완료 · 이번 주 자료 ${materialCount}개`}
+                  sub={`${trackMeta.emoji} ${trackMeta.label} · 수업 진도 ${doneWeeks.length}/24주 · 이번 주 자료 ${materialCount}개`}
                   badge={
                     <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-extrabold text-brand-700">
                       {donePct}%
@@ -167,6 +168,7 @@ export default function CodingHome() {
                       <div className="min-w-0">
                         <p className="text-[11px] font-extrabold text-brand-600">
                           오늘의 24주 진도 · {trackMeta.emoji} {trackMeta.label}
+                          <span className="ml-1 font-bold text-slate-400">(선생님 체크 기준)</span>
                         </p>
                         <p className="mt-1 text-[15px] font-extrabold leading-snug text-slate-900" data-testid="coding-week-title">
                           {thisWeek ? `${thisWeek.week}주차 · ${thisWeek.title}` : '24주를 모두 마쳤어요 🎉'}
