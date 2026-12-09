@@ -63,9 +63,10 @@ export function Card({
   className,
   ...rest
 }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
-  // p-0 처럼 여백을 직접 지정한 카드는 기본 여백(p-5)을 빼서 배경이 카드 끝까지 채워지게 합니다
+  // p-0 을 지정한 카드는 기본 여백(p-5)을 빼서 배경이 카드 끝까지 채워지게 합니다
   // (cn 은 클래스를 합치기만 해서 p-5 가 뒤에서 이기는 문제가 있었습니다 — 2026-12-10)
-  const paddingOverride = /(^|\s)p-\d/.test(className ?? '');
+  // p-3·p-4 처럼 다른 여백값은 지금까지의 화면(기본 p-5)을 그대로 두기 위해 건드리지 않습니다.
+  const paddingOverride = /(^|\s)p-0(\s|$)/.test(className ?? '');
   return (
     <div
       className={cn(
