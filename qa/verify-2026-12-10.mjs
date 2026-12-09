@@ -59,10 +59,19 @@ page.on('pageerror', (e) => errors.push(String(e)));
 
 /* ① 학생 홈 — 수업 진도 통일 (데모 빌드) */
 await page.goto('http://127.0.0.1:4301/', { waitUntil: 'networkidle' });
-await page.fill('input[placeholder="예) 김서연"]', '김서연');
-await page.fill('input[placeholder="••••"]', '1111');
-await page.keyboard.press('Enter');
-await page.waitForSelector('[data-testid="coding-home"]', { timeout: 15000 });
+const picker = page.locator('[data-testid="student-stu-seoyeon"]');
+if (await picker.count()) {
+  await picker.first().click();
+  for (const d of ['1', '1', '1', '1']) {
+    await page.click(`[data-testid="pin-${d}"]`);
+    await page.waitForTimeout(120);
+  }
+} else {
+  await page.fill('input[placeholder="예) 김서연"]', '김서연');
+  await page.fill('input[placeholder="••••"]', '1111');
+  await page.keyboard.press('Enter');
+}
+await page.waitForSelector('[data-testid="coding-home"]', { timeout: 20000 });
 await page.waitForTimeout(600);
 
 const bodyText = await page.locator('main').innerText();
